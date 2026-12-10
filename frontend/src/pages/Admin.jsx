@@ -35,7 +35,7 @@ const ROUTE_NAMES = {
   '/': 'Dashboard',
   '/incomes': 'Receitas',
   '/expenses': 'Despesas',
-  '/recurring': 'Recorrências',
+  '/recurring': 'Contas fixas',
   '/cards': 'Cartões',
   '/categories': 'Categorias',
   '/cobrancas': 'Cobranças',

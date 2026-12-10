@@ -667,7 +667,7 @@ export default function RecurringPage() {
             <span className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
               <Repeat className="w-5 h-5 md:w-6 md:h-6 text-ink-950" strokeWidth={2.5} />
             </span>
-            <span>Recorrências</span>
+            <span>Contas fixas</span>
           </h1>
         </div>
       </header>

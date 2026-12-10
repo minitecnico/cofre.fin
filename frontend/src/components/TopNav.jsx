@@ -15,7 +15,7 @@ const NAV = [
     items: [
       { to: '/incomes', label: 'Receitas', icon: ArrowUpCircle, hint: 'Entradas do mês' },
       { to: '/expenses', label: 'Despesas', icon: ArrowDownCircle, hint: 'Contas e gastos' },
-      { to: '/recurring', label: 'Recorrências', icon: Repeat, hint: 'Aluguel, assinaturas' },
+      { to: '/recurring', label: 'Contas fixas', icon: Repeat, hint: 'Aluguel, assinaturas, empréstimos' },
       { to: '/cards', label: 'Cartões', icon: CreditCard, hint: 'Faturas e limite' },
     ],
   },

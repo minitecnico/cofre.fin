@@ -19,7 +19,7 @@ const primary = [
 // dá acesso mobile a páginas que antes só existiam na sidebar do desktop).
 const secondary = [
   { to: '/cards', label: 'Cartões', icon: CreditCard },
-  { to: '/recurring', label: 'Recorrências', icon: Repeat },
+  { to: '/recurring', label: 'Contas fixas', icon: Repeat },
   { to: '/goals', label: 'Objetivos', icon: Sparkles },
   { to: '/viagens', label: 'Viagens', icon: Plane },
   { to: '/categories', label: 'Categorias', icon: Tag },
