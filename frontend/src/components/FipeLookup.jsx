@@ -1,13 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Car, Loader2 } from 'lucide-react';
-import Select from '../components/Select';
+import { Car, Loader2, Check } from 'lucide-react';
+import Select from './Select';
 import { fipeService, FIPE_VEHICLE_TYPES, FIPE_DAILY_LIMIT } from '../services/fipe';
 
 /**
- * Tabela FIPE — preço médio de veículos. Escolhas em cascata: tipo → marca →
- * modelo → ano. Mudar um nível limpa os de baixo (os códigos dependem dele).
+ * Consulta à Tabela FIPE — preço médio de veículos. Escolhas em cascata: tipo →
+ * marca → modelo → ano. Mudar um nível limpa os de baixo (os códigos dependem dele).
+ *
+ * Usada na aba Tabela FIPE (Veículos) e na ficha do veículo: com `onUse`, o
+ * resultado ganha o botão "Usar estes dados" (recebe o resultado e os códigos).
+ * `compact` = uma coluna só (dentro de modal/formulário).
  */
-export default function FipePage() {
+export default function FipeLookup({ onUse, compact = false }) {
   const [type, setType] = useState('carros');
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
@@ -70,34 +74,19 @@ export default function FipePage() {
   const toOptions = (list) => list.map((i) => ({ value: String(i.codigo), label: i.nome }));
 
   return (
-    <div className="space-y-4 md:space-y-6">
-      {/* Header */}
-      <div data-tour="page-header">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-[10px] md:text-xs uppercase tracking-widest text-ink-500 font-semibold">
-            Consulta
-          </p>
-          <span
-            className={`font-mono text-xs font-bold tabular-nums ${used >= FIPE_DAILY_LIMIT ? 'text-negative' : 'text-ink-400'}`}
-            title="Consultas FIPE hoje neste aparelho"
-          >
-            {used}/{FIPE_DAILY_LIMIT}
-          </span>
-        </div>
-        <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight tracking-tight flex items-center gap-2 md:gap-3">
-          <Car className="w-7 h-7 md:w-10 md:h-10 flex-shrink-0 text-accent" strokeWidth={2.25} />
-          <span>Tabela FIPE</span>
-        </h1>
-        <p className="text-sm md:text-base text-ink-500 mt-1">
-          Preço médio de carros, motos e caminhões no mercado brasileiro.
-        </p>
-      </div>
+    <div className="space-y-4">
+      <p className="text-right font-mono text-xs font-bold tabular-nums -mb-2">
+        <span className={used >= FIPE_DAILY_LIMIT ? 'text-negative' : 'text-ink-400'} title="Consultas FIPE hoje neste aparelho">
+          {used}/{FIPE_DAILY_LIMIT} consultas hoje
+        </span>
+      </p>
 
       {/* Tipo de veículo */}
       <div className="card-flat p-1.5 flex gap-1">
         {FIPE_VEHICLE_TYPES.map(({ value, label }) => (
           <button
             key={value}
+            type="button"
             onClick={() => pickType(value)}
             className={`flex-1 px-2 sm:px-3 py-2.5 min-h-[44px] rounded-xl text-xs md:text-sm font-bold transition-all duration-200 ${
               type === value ? 'bg-gradient-dark text-white shadow-soft' : 'bg-transparent text-ink-600 hover:bg-ink-100'
@@ -108,7 +97,7 @@ export default function FipePage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6 items-start">
+      <div className={`grid grid-cols-1 ${compact ? '' : 'lg:grid-cols-2'} gap-4 md:gap-6 items-start`}>
         {/* Filtros em cascata */}
         <div className="card-flat p-4 md:p-5 space-y-4">
           <Select
@@ -161,6 +150,11 @@ export default function FipePage() {
                 <Info label="Combustível" value={result.Combustivel} />
                 <Info label="Código FIPE" value={result.CodigoFipe} mono />
               </dl>
+              {onUse && (
+                <button type="button" onClick={() => onUse(result, { type, brand, model, year })} className="btn-accent w-full min-h-[48px]">
+                  <Check className="w-5 h-5" /> Usar estes dados
+                </button>
+              )}
             </div>
           ) : (
             <div className="text-center py-8">

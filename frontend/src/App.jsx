@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { MonthProvider } from './context/MonthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -13,7 +13,7 @@ import Categories from './pages/Categories';
 import Recurring from './pages/Recurring';
 import Settings from './pages/Settings';
 import Goals from './pages/Goals';
-import Fipe from './pages/Fipe';
+import Vehicles from './pages/Vehicles';
 import ImportExport from './pages/ImportExport';
 import PixPay from './pages/PixPay';
 // Viagens fica no bundle principal (não lazy): precisa abrir sem internet, e
@@ -89,7 +89,9 @@ export default function App() {
               <Route path="recurring" element={<Recurring />} />
               <Route path="cards" element={<Cards />} />
               <Route path="categories" element={<Categories />} />
-              <Route path="fipe" element={<Fipe />} />
+              <Route path="veiculos" element={<Vehicles />} />
+              {/* Tabela FIPE virou aba de Veículos — link antigo continua valendo */}
+              <Route path="fipe" element={<Navigate to="/veiculos?aba=fipe" replace />} />
               <Route path="settings" element={<Settings />} />
               <Route path="goals" element={<Goals />} />
               <Route path="viagens" element={<Trips />} />

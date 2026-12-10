@@ -784,12 +784,15 @@ export const loanService = {
     if (error) throw error;
   },
 
-  /** Exclui o empréstimo inteiro: parcelas (das duas tabelas), meta, convites, link, documentos e despesas adicionais. */
+  /** Exclui o empréstimo inteiro: parcelas (das duas tabelas), meta, convites, link, documentos e despesas adicionais (o veículo fica, sem vínculo). */
   async remove(groupId) {
     const receipts = await loanService.listReceipts(groupId, { signed: false });
     for (const r of receipts) await loanService.removeReceipt(r);
     const expenses = await loanService.listExpenses(groupId, { signed: false });
     for (const e of expenses) await loanService.removeExpense(e);
+    // O veículo continua; só perde o vínculo com o empréstimo
+    const { error: vErr } = await supabase.from('vehicles').update({ installment_group_id: null }).eq('installment_group_id', groupId);
+    if (vErr) throw vErr;
     const results = await Promise.all([
       supabase.from('transactions').delete().eq('installment_group_id', groupId),
       supabase.from('loan_parcels').delete().eq('installment_group_id', groupId),

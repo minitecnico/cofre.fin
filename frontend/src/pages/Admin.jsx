@@ -41,6 +41,7 @@ const ROUTE_NAMES = {
   '/cobrancas': 'Cobranças',
   '/goals': 'Objetivos',
   '/fipe': 'Tabela FIPE',
+  '/veiculos': 'Veículos',
   '/viagens': 'Viagens',
   '/viagens/:id': 'Viagem aberta',
   '/cotacao': 'Cotação',

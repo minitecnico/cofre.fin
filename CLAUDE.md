@@ -77,6 +77,7 @@ frontend/
     │   ├── alerts.js           # service puro: gera lista de alertas
     │   ├── importExport.js     # CSV/XLSX
     │   ├── fipe.js             # fipeService (fetch direto, domínio liberado na CSP do vercel.json)
+    │   ├── vehicles.js         # vehicleService (ficha do veículo, vínculo com empréstimo)
     │   ├── travel.js           # tripService (gastos, viajantes, link) + travelOutbox + travelCache
     │   ├── admin.js            # adminService (central do admin) + trackEvent
     │   └── feedback.js         # feedbackService (problemas/sugestões enviados em Ajustes)
@@ -120,7 +121,8 @@ frontend/
     │   ├── ImportExport.jsx
     │   ├── Admin.jsx               # /admin — central do administrador (só app_admins): uso, usuários,
     │   │                           # logs e mensagens recebidas
-    │   ├── Fipe.jsx                # /fipe — consulta Tabela FIPE (API pública parallelum)
+    │   ├── Vehicles.jsx            # /veiculos — Meus veículos (ficha, FIPE, IPVA) + aba Tabela FIPE
+    │   │                           # (FipeLookup.jsx; /fipe redireciona pra ?aba=fipe)
     │   ├── Trips.jsx               # /viagens — lista de viagens (centro de custos)
     │   ├── TripDetail.jsx          # /viagens/:id — custo, gastos, viajantes, observações
     │   ├── TripPublic.jsx          # /viagem/:code — gastos da viagem por link (sem login)
@@ -199,7 +201,9 @@ Empréstimo = parcelamento com `installment_total >= 36` (`loanService`). `loan_
 
 Comprovantes do empréstimo (`migration_loan_receipts.sql`, `LoanReceipts.jsx`, métodos `*Receipt*` do `loanService`): tabela `loan_receipts` (chave `installment_group_id`) + bucket privado `loan-receipts` (`{user_id}/{group_id}/{uuid}.{ext}`). Só o dono vê, sem link público nem acompanhantes. Excluir o empréstimo apaga os comprovantes.
 
-Despesas adicionais do bem financiado (`migration_loan_expenses.sql`, `LoanExpenses.jsx`, `LOAN_EXPENSE_CATEGORIES`): tabela `loan_expenses` (manutenção, impostos, seguro, combustível, outros; anexo opcional no mesmo bucket `loan-receipts`). **Caderno à parte, como as viagens** — não entra em `transactions` nem no saldo; serve pra ver o custo real do bem ("parcelas pagas + despesas"). O detalhe do empréstimo tem 3 abas: Parcelas, Despesas adicionais, Documentos. Excluir o empréstimo apaga as despesas e os anexos.
+Despesas adicionais do bem financiado (`migration_loan_expenses.sql`, `LoanExpenses.jsx`, `LOAN_EXPENSE_CATEGORIES`): tabela `loan_expenses` (manutenção, impostos, seguro, combustível, outros; anexo opcional no mesmo bucket `loan-receipts`). **Caderno à parte, como as viagens** — não entra em `transactions` nem no saldo; serve pra ver o custo real do bem ("parcelas pagas + despesas"). O detalhe do empréstimo tem 4 abas: Parcelas, Veículo, Despesas, Documentos. Excluir o empréstimo apaga as despesas e os anexos.
+
+Veículos (`migration_vehicles.sql`, `pages/Vehicles.jsx`, `VehicleCard`/`VehicleForm`/`LoanVehicle`): tabela `vehicles` (placa, UF, marca/modelo/ano, RENAVAM, códigos e último preço FIPE, `ipva_due` manual, `installment_group_id` opcional — 1 veículo por empréstimo). Excluir o empréstimo só desfaz o vínculo. IPVA: **não há API** — `constants/ipva.js` guarda o calendário por final de placa só das UFs conferidas na fonte oficial (hoje SP e PR 2027); sem calendário, a tela linka a busca na Sefaz e usa `ipva_due`. Atualizar o arquivo a cada ano. Consulta de modelo pela placa exige API paga — não implementada.
 
 ### Viagens (caderno de gastos à parte)
 

@@ -23,7 +23,7 @@ const secondary = [
   { to: '/goals', label: 'Objetivos', icon: Sparkles },
   { to: '/viagens', label: 'Viagens', icon: Plane },
   { to: '/categories', label: 'Categorias', icon: Tag },
-  { to: '/fipe', label: 'Tabela FIPE', icon: Car },
+  { to: '/veiculos', label: 'Veículos', icon: Car },
   { to: '/settings', label: 'Ajustes', icon: Settings },
 ];
 

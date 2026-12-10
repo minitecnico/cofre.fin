@@ -26,7 +26,7 @@ const NAV = [
     label: 'Mais',
     items: [
       { to: '/categories', label: 'Categorias', icon: Tag, hint: 'Receitas e despesas' },
-      { to: '/fipe', label: 'Tabela FIPE', icon: Car, hint: 'Preço de veículos' },
+      { to: '/veiculos', label: 'Veículos', icon: Car, hint: 'Dados, Tabela FIPE e IPVA' },
     ],
   },
 ];

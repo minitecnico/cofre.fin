@@ -3,6 +3,7 @@ import { Link2, Copy, Check, ExternalLink, MessageCircle, RefreshCw, Loader2, Pe
 import LoanStatement from './LoanStatement';
 import LoanReceipts from './LoanReceipts';
 import LoanExpenses from './LoanExpenses';
+import LoanVehicle from './LoanVehicle';
 import Switch from './Switch';
 import { loanService, loanShareUrl } from '../services';
 import { parseAmount, parseLoanInfo } from '../utils/format';
@@ -39,7 +40,7 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const [confirm, setConfirm] = useState(null); // 'rotate' | 'stop' | 'budget' | 'delete'
-  const [tab, setTab] = useState('parcels'); // 'parcels' | 'expenses' | 'docs'
+  const [tab, setTab] = useState('parcels'); // 'parcels' | 'vehicle' | 'expenses' | 'docs'
   const paidParcels = parcels.filter((p) => p.paid).reduce((a, p) => a + Number(p.amount), 0);
 
   const link = meta.share_code ? loanShareUrl(meta.share_code) : '';
@@ -95,8 +96,8 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
   return (
     <div className="space-y-5">
       {/* Abas do empréstimo */}
-      <div className="grid grid-cols-3 gap-1 p-1 bg-surface-soft rounded-xl">
-        {[['parcels', 'Parcelas'], ['expenses', 'Despesas adicionais'], ['docs', 'Documentos']].map(([id, label]) => (
+      <div className="grid grid-cols-4 gap-1 p-1 bg-surface-soft rounded-xl">
+        {[['parcels', 'Parcelas'], ['vehicle', 'Veículo'], ['expenses', 'Despesas'], ['docs', 'Documentos']].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)}
             className={`min-h-[44px] px-1 rounded-lg text-xs sm:text-sm font-semibold leading-tight transition-colors ${
               tab === id ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-900'}`}>
@@ -105,7 +106,9 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
         ))}
       </div>
 
-      {tab === 'expenses' ? (
+      {tab === 'vehicle' ? (
+        <LoanVehicle groupId={loan.groupId} />
+      ) : tab === 'expenses' ? (
         <LoanExpenses groupId={loan.groupId} paidParcels={paidParcels} />
       ) : tab === 'docs' ? (
         <LoanReceipts groupId={loan.groupId} />
