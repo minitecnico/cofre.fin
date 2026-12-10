@@ -617,6 +617,24 @@ export function summarizeLoan(g) {
 
 const LOAN_RECEIPTS_BUCKET = 'loan-receipts';
 
+/**
+ * Sobe um anexo do empréstimo (documento ou nota de despesa) no bucket privado.
+ * A 1ª pasta do path é o user_id — é o que a policy do Storage confere.
+ */
+async function uploadLoanFile(groupId, file) {
+  const ext = RECEIPT_EXT[file.type];
+  if (!ext) throw new Error('Envie uma imagem (JPG, PNG ou WEBP) ou um PDF.');
+  if (file.size > RECEIPT_MAX_BYTES) throw new Error('Arquivo muito grande — o limite é 5 MB.');
+
+  const userId = await currentUserId();
+  const path = `${userId}/${groupId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage
+    .from(LOAN_RECEIPTS_BUCKET)
+    .upload(path, file, { contentType: file.type });
+  if (error) throw error;
+  return { userId, path };
+}
+
 export const loanService = {
   /**
    * Lista os empréstimos (vigentes e quitados — `isActive` diferencia).
@@ -766,10 +784,12 @@ export const loanService = {
     if (error) throw error;
   },
 
-  /** Exclui o empréstimo inteiro: parcelas (das duas tabelas), meta, convites, link e comprovantes. */
+  /** Exclui o empréstimo inteiro: parcelas (das duas tabelas), meta, convites, link, documentos e despesas adicionais. */
   async remove(groupId) {
     const receipts = await loanService.listReceipts(groupId, { signed: false });
     for (const r of receipts) await loanService.removeReceipt(r);
+    const expenses = await loanService.listExpenses(groupId, { signed: false });
+    for (const e of expenses) await loanService.removeExpense(e);
     const results = await Promise.all([
       supabase.from('transactions').delete().eq('installment_group_id', groupId),
       supabase.from('loan_parcels').delete().eq('installment_group_id', groupId),
@@ -859,19 +879,9 @@ export const loanService = {
     return data.map((r) => ({ ...r, url: urlByPath[r.file_path] || null }));
   },
 
-  /** Sobe o arquivo e registra. A 1ª pasta do path é o user_id — é o que a policy do Storage confere. */
+  /** Sobe o arquivo e registra. */
   async uploadReceipt(groupId, file) {
-    const ext = RECEIPT_EXT[file.type];
-    if (!ext) throw new Error('Envie uma imagem (JPG, PNG ou WEBP) ou um PDF.');
-    if (file.size > RECEIPT_MAX_BYTES) throw new Error('Arquivo muito grande — o limite é 5 MB.');
-
-    const userId = await currentUserId();
-    const path = `${userId}/${groupId}/${crypto.randomUUID()}.${ext}`;
-    const { error: upErr } = await supabase.storage
-      .from(LOAN_RECEIPTS_BUCKET)
-      .upload(path, file, { contentType: file.type });
-    if (upErr) throw upErr;
-
+    const { userId, path } = await uploadLoanFile(groupId, file);
     const { error } = await supabase.from('loan_receipts').insert({
       user_id: userId,
       installment_group_id: groupId,
@@ -890,6 +900,67 @@ export const loanService = {
     const { error: rmErr } = await supabase.storage.from(LOAN_RECEIPTS_BUCKET).remove([receipt.file_path]);
     if (rmErr) throw rmErr;
     const { error } = await supabase.from('loan_receipts').delete().eq('id', receipt.id);
+    if (error) throw error;
+  },
+
+  // ── Despesas adicionais (migration_loan_expenses.sql) — só o dono ──────
+  // Caderno à parte: não entram em transactions nem no saldo.
+
+  /** Despesas do empréstimo (mais recentes primeiro); quem tem anexo vem com `url` assinada (1h). */
+  async listExpenses(groupId, { signed = true } = {}) {
+    const { data, error } = await supabase
+      .from('loan_expenses')
+      .select('*')
+      .eq('installment_group_id', groupId)
+      .order('date', { ascending: false })
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    const paths = data.filter((e) => e.file_path).map((e) => e.file_path);
+    if (!paths.length || !signed) return data;
+
+    const { data: urls, error: signErr } = await supabase.storage
+      .from(LOAN_RECEIPTS_BUCKET)
+      .createSignedUrls(paths, 60 * 60);
+    if (signErr) throw signErr;
+    const urlByPath = Object.fromEntries(urls.map((u) => [u.path, u.signedUrl]));
+    return data.map((e) => ({ ...e, url: e.file_path ? urlByPath[e.file_path] || null : null }));
+  },
+
+  /**
+   * Cria (sem `expense`) ou edita uma despesa. `file` novo substitui o anexo;
+   * `removeFile` tira o anexo atual.
+   */
+  async saveExpense(groupId, expense, fields, { file = null, removeFile = false } = {}) {
+    const row = { ...fields };
+    let uploaded = null;
+    if (file) {
+      uploaded = await uploadLoanFile(groupId, file);
+      Object.assign(row, { file_path: uploaded.path, file_name: file.name, mime_type: file.type });
+    } else if (removeFile) {
+      Object.assign(row, { file_path: null, file_name: null, mime_type: null });
+    }
+
+    const { error } = expense
+      ? await supabase.from('loan_expenses').update(row).eq('id', expense.id)
+      : await supabase.from('loan_expenses').insert({
+        ...row, user_id: uploaded?.userId || await currentUserId(), installment_group_id: groupId,
+      });
+    if (error) {
+      if (uploaded) await supabase.storage.from(LOAN_RECEIPTS_BUCKET).remove([uploaded.path]);
+      throw error;
+    }
+    // Anexo antigo trocado ou retirado: limpa do bucket (falha aqui não desfaz o que já salvou)
+    if (expense?.file_path && (file || removeFile)) {
+      await supabase.storage.from(LOAN_RECEIPTS_BUCKET).remove([expense.file_path]);
+    }
+  },
+
+  async removeExpense(expense) {
+    if (expense.file_path) {
+      const { error: rmErr } = await supabase.storage.from(LOAN_RECEIPTS_BUCKET).remove([expense.file_path]);
+      if (rmErr) throw rmErr;
+    }
+    const { error } = await supabase.from('loan_expenses').delete().eq('id', expense.id);
     if (error) throw error;
   },
 

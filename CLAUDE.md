@@ -199,6 +199,8 @@ Empréstimo = parcelamento com `installment_total >= 36` (`loanService`). `loan_
 
 Comprovantes do empréstimo (`migration_loan_receipts.sql`, `LoanReceipts.jsx`, métodos `*Receipt*` do `loanService`): tabela `loan_receipts` (chave `installment_group_id`) + bucket privado `loan-receipts` (`{user_id}/{group_id}/{uuid}.{ext}`). Só o dono vê, sem link público nem acompanhantes. Excluir o empréstimo apaga os comprovantes.
 
+Despesas adicionais do bem financiado (`migration_loan_expenses.sql`, `LoanExpenses.jsx`, `LOAN_EXPENSE_CATEGORIES`): tabela `loan_expenses` (manutenção, impostos, seguro, combustível, outros; anexo opcional no mesmo bucket `loan-receipts`). **Caderno à parte, como as viagens** — não entra em `transactions` nem no saldo; serve pra ver o custo real do bem ("parcelas pagas + despesas"). O detalhe do empréstimo tem 3 abas: Parcelas, Despesas adicionais, Documentos. Excluir o empréstimo apaga as despesas e os anexos.
+
 ### Viagens (caderno de gastos à parte)
 
 `migration_trips.sql` + `migration_trips_shared.sql`. **Exceção deliberada à regra do saldo** (decisão do usuário, 2026-11-05): gastos de viagem ficam em `trip_expenses`, **não** em `transactions` — não entram nas despesas do mês nem no saldo; o propósito é saber quanto a viagem custou. Categorias fixas (`TRIP_CATEGORIES`, check no banco) porque cada viajante tem as próprias categorias. `card_label` é só a anotação do cartão usado.

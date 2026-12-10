@@ -58,9 +58,10 @@ export default function LoanReceipts({ groupId }) {
   return (
     <section className="rounded-2xl border border-hairline-light p-4 space-y-3">
       <div>
-        <p className="font-display font-bold flex items-center gap-1.5"><Paperclip className="w-4 h-4" /> Comprovantes</p>
+        <p className="font-display font-bold flex items-center gap-1.5"><Paperclip className="w-4 h-4" /> Documentos e comprovantes</p>
         <p className="text-sm text-ink-500 mt-0.5">
-          Imagem ou PDF, até 5 MB. Só você vê — não aparecem no link nem pra quem acompanha.
+          Contrato, documento do bem, comprovantes de pagamento… Imagem ou PDF, até 5 MB.
+          Só você vê — não aparecem no link nem pra quem acompanha.
         </p>
       </div>
 
@@ -71,7 +72,7 @@ export default function LoanReceipts({ groupId }) {
       >
         {uploading
           ? <><Loader2 className="w-4 h-4 animate-spin" /> Enviando…</>
-          : <><Paperclip className="w-4 h-4" /> Anexar comprovante</>}
+          : <><Paperclip className="w-4 h-4" /> Anexar documento</>}
         <input type="file" accept={RECEIPT_ACCEPT} onChange={handleFile} disabled={uploading} className="sr-only" />
       </label>
 
@@ -114,8 +115,8 @@ export default function LoanReceipts({ groupId }) {
                 <button
                   onClick={() => setConfirmingId(r.id)}
                   className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 text-ink-400 hover:text-negative hover:bg-red-50 transition-colors"
-                  title="Excluir comprovante"
-                  aria-label="Excluir comprovante"
+                  title="Excluir documento"
+                  aria-label="Excluir documento"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

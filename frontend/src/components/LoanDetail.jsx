@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link2, Copy, Check, ExternalLink, MessageCircle, RefreshCw, Loader2, Pencil, Users, UserPlus, Clock, X, Trash2 } from 'lucide-react';
 import LoanStatement from './LoanStatement';
 import LoanReceipts from './LoanReceipts';
+import LoanExpenses from './LoanExpenses';
 import Switch from './Switch';
 import { loanService, loanShareUrl } from '../services';
 import { parseAmount, parseLoanInfo } from '../utils/format';
@@ -38,6 +39,8 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
   const [confirm, setConfirm] = useState(null); // 'rotate' | 'stop' | 'budget' | 'delete'
+  const [tab, setTab] = useState('parcels'); // 'parcels' | 'expenses' | 'docs'
+  const paidParcels = parcels.filter((p) => p.paid).reduce((a, p) => a + Number(p.amount), 0);
 
   const link = meta.share_code ? loanShareUrl(meta.share_code) : '';
 
@@ -91,12 +94,26 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
 
   return (
     <div className="space-y-5">
+      {/* Abas do empréstimo */}
+      <div className="grid grid-cols-3 gap-1 p-1 bg-surface-soft rounded-xl">
+        {[['parcels', 'Parcelas'], ['expenses', 'Despesas adicionais'], ['docs', 'Documentos']].map(([id, label]) => (
+          <button key={id} type="button" onClick={() => setTab(id)}
+            className={`min-h-[44px] px-1 rounded-lg text-xs sm:text-sm font-semibold leading-tight transition-colors ${
+              tab === id ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-900'}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'expenses' ? (
+        <LoanExpenses groupId={loan.groupId} paidParcels={paidParcels} />
+      ) : tab === 'docs' ? (
+        <LoanReceipts groupId={loan.groupId} />
+      ) : (<>
       <LoanStatement parcels={parcels} rate={rate} info={info} notes={meta.notes} onTogglePaid={togglePaid} />
       <p className="-mt-2 text-xs text-ink-500 text-center">
         Toque no círculo para marcar como paga. Para desmarcar, toque no ✓ na aba Pagas.
       </p>
-
-      <LoanReceipts groupId={loan.groupId} />
 
       {/* Nas despesas ou não */}
       <section className="rounded-2xl border border-hairline-light p-4 space-y-2">
@@ -236,7 +253,7 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
       {confirm === 'delete' ? (
         <div className="px-3 py-3 rounded-xl bg-red-50 border border-negative/30 space-y-2">
           <p className="text-sm text-ink-700">
-            Excluir o empréstimo, todas as {parcels.length} parcelas (também as que estão nas despesas) e os comprovantes?
+            Excluir o empréstimo, todas as {parcels.length} parcelas (também as que estão nas despesas) os documentos e as despesas adicionais?
             O link e os convites param de funcionar. Não dá pra desfazer.
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -252,6 +269,7 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
           <Trash2 className="w-4 h-4" /> Excluir empréstimo
         </button>
       )}
+      </>)}
     </div>
   );
 }

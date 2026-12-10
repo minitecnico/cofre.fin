@@ -80,3 +80,14 @@ export const TRIP_CATEGORIES = [
   { value: 'outro', label: 'Outros', color: '#71717a' },
 ];
 export const tripCategory = (value) => TRIP_CATEGORIES.find((c) => c.value === value) || TRIP_CATEGORIES[TRIP_CATEGORIES.length - 1];
+
+/** Despesas adicionais do empréstimo (bem financiado) — mesmo check do banco (migration_loan_expenses.sql). */
+export const LOAN_EXPENSE_CATEGORIES = [
+  { value: 'manutencao', label: 'Manutenção', color: '#3b82f6' },
+  { value: 'impostos', label: 'Impostos e taxas', color: '#f59e0b' },
+  { value: 'seguro', label: 'Seguro', color: '#8b5cf6' },
+  { value: 'combustivel', label: 'Combustível', color: '#ef4444' },
+  { value: 'outros', label: 'Outros', color: '#71717a' },
+];
+export const loanExpenseCategory = (value) =>
+  LOAN_EXPENSE_CATEGORIES.find((c) => c.value === value) || LOAN_EXPENSE_CATEGORIES[LOAN_EXPENSE_CATEGORIES.length - 1];
