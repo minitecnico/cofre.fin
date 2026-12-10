@@ -1352,15 +1352,8 @@ function LoanInfoPanel({ onCreate, compact = false }) {
     'Diferente das recorrências, empréstimos têm fim definido — terminam quando a última parcela é paga.',
   ];
 
-  // Versão compacta quando já há empréstimos vigentes (não precisa do tutorial gigante)
-  if (compact) {
-    return (
-      <button onClick={onCreate} className="btn-accent w-full min-h-[56px]">
-        <Plus className="w-5 h-5" strokeWidth={2.5} />
-        Cadastrar novo empréstimo
-      </button>
-    );
-  }
+  // Já há empréstimos: sem tutorial, e o "Cadastrar" do topo da aba basta
+  if (compact) return null;
 
   return (
     <div className="space-y-5">

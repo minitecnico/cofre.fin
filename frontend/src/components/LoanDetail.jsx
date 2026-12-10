@@ -96,6 +96,8 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
         Toque no círculo para marcar como paga. Para desmarcar, toque no ✓ na aba Pagas.
       </p>
 
+      <LoanReceipts groupId={loan.groupId} />
+
       {/* Nas despesas ou não */}
       <section className="rounded-2xl border border-hairline-light p-4 space-y-2">
         <Switch
@@ -165,8 +167,6 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
           </p>
         )}
       </section>
-
-      <LoanReceipts groupId={loan.groupId} />
 
       <LoanPeople groupId={loan.groupId} />
 

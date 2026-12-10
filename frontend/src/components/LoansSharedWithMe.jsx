@@ -68,11 +68,11 @@ export default function LoansSharedWithMe() {
           </div>
           <div className="flex gap-2">
             <button onClick={() => run(i.id, () => loanService.respondInvite(i.id, false))} disabled={busy === i.id}
-              className="btn-ghost !py-2 !px-3 !text-sm flex-1 sm:flex-none">
+              className="btn-ghost !py-2 !px-3 !text-sm flex-1 sm:flex-none min-h-[44px]">
               <X className="w-4 h-4" /> Recusar
             </button>
             <button onClick={() => run(i.id, () => loanService.respondInvite(i.id, true))} disabled={busy === i.id}
-              className="btn-accent !py-2 !px-3 !text-sm flex-1 sm:flex-none">
+              className="btn-accent !py-2 !px-3 !text-sm flex-1 sm:flex-none min-h-[44px]">
               {busy === i.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />} Aceitar
             </button>
           </div>

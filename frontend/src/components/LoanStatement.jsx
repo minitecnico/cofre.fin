@@ -58,7 +58,7 @@ export default function LoanStatement({ parcels, rate, info, notes, onTogglePaid
         <p className="relative text-[10px] opacity-70 mt-1.5">{s.percent}% concluído</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
         <Stat label="Próxima parcela" value={s.next ? formatCurrency(s.next.amount) : 'Quitado'}
           hint={s.next ? `${s.next.number}/${s.total} · ${formatDate(s.next.date, 'numeric')}` : 'Todas pagas'} />
         <Stat label="Taxa de juros" value={rate > 0 ? `${pct(rate)} a.m.` : rate === 0 ? 'Sem juros' : '—'}
