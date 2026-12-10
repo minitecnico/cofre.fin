@@ -1,5 +1,5 @@
 import { supabase } from './supabase';
-import { currentUserId } from './index';
+import { currentUserId, detachOrDelete } from './index';
 
 /**
  * Veículos (migration_vehicles.sql) — ficha do carro/moto, ligada à Tabela
@@ -10,6 +10,12 @@ export const vehicleService = {
     const { data, error } = await supabase.from('vehicles').select('*').order('created_at');
     if (error) throw error;
     return data || [];
+  },
+
+  async get(id) {
+    const { data, error } = await supabase.from('vehicles').select('*').eq('id', id).maybeSingle();
+    if (error) throw error;
+    return data;
   },
 
   /** Veículo ligado a um empréstimo, ou null. */
@@ -38,7 +44,9 @@ export const vehicleService = {
     return vehicleService.save({ installment_group_id: groupId }, id);
   },
 
+  /** Apaga o veículo; despesas e documentos só dele vão junto, os do empréstimo ficam. */
   async remove(id) {
+    await detachOrDelete('vehicle_id', id);
     const { error } = await supabase.from('vehicles').delete().eq('id', id);
     if (error) throw error;
   },

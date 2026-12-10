@@ -109,9 +109,9 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
       {tab === 'vehicle' ? (
         <LoanVehicle groupId={loan.groupId} />
       ) : tab === 'expenses' ? (
-        <LoanExpenses groupId={loan.groupId} paidParcels={paidParcels} />
+        <LoanExpenses scope={{ groupId: loan.groupId }} paidParcels={paidParcels} />
       ) : tab === 'docs' ? (
-        <LoanReceipts groupId={loan.groupId} />
+        <LoanReceipts scope={{ groupId: loan.groupId }} />
       ) : (<>
       <LoanStatement parcels={parcels} rate={rate} info={info} notes={meta.notes} onTogglePaid={togglePaid} />
       <p className="-mt-2 text-xs text-ink-500 text-center">

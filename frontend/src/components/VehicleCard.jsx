@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Car, Pencil, RefreshCw, Loader2, CalendarClock, ExternalLink, Landmark } from 'lucide-react';
+import { Car, Pencil, RefreshCw, Loader2, CalendarClock, ExternalLink, Landmark, ChevronRight } from 'lucide-react';
 import { vehicleService } from '../services/vehicles';
 import { fipeService } from '../services/fipe';
 import { formatCurrency, formatDate, parseAmount } from '../utils/format';
@@ -9,8 +9,9 @@ import { formatPlate, ipvaInfo } from '../utils/vehicle';
 /**
  * Ficha resumida do veículo: dados, preço FIPE (com "Atualizar", que reconsulta
  * pelos códigos guardados) e o próximo vencimento do IPVA pelo final da placa.
+ * Com `openTo`, o botão do canto leva à gestão do veículo em vez de Editar.
  */
-export default function VehicleCard({ vehicle, onEdit, onChange, showLoanLink = true }) {
+export default function VehicleCard({ vehicle, onEdit, onChange, showLoanLink = true, openTo = null }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const ipva = ipvaInfo(vehicle);
@@ -53,10 +54,16 @@ export default function VehicleCard({ vehicle, onEdit, onChange, showLoanLink = 
             </p>
           </div>
         </div>
-        <button type="button" onClick={onEdit}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-600 hover:text-ink-900 min-h-[44px] px-2 rounded-lg flex-shrink-0">
-          <Pencil className="w-4 h-4" /> Editar
-        </button>
+        {openTo ? (
+          <Link to={openTo} className="btn-pill-sm whitespace-nowrap flex-shrink-0 inline-flex items-center gap-1">
+            Gestão <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+        ) : onEdit && (
+          <button type="button" onClick={onEdit}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-600 hover:text-ink-900 min-h-[44px] px-2 rounded-lg flex-shrink-0">
+            <Pencil className="w-4 h-4" /> Editar
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

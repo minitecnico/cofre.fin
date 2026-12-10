@@ -81,13 +81,19 @@ export const TRIP_CATEGORIES = [
 ];
 export const tripCategory = (value) => TRIP_CATEGORIES.find((c) => c.value === value) || TRIP_CATEGORIES[TRIP_CATEGORIES.length - 1];
 
-/** Despesas adicionais do empréstimo (bem financiado) — mesmo check do banco (migration_loan_expenses.sql). */
+/**
+ * Despesas do veículo/empréstimo — mesmo check do banco (migration_vehicle_management.sql).
+ * Cores na ordem fixa da paleta categórica validada (skill dataviz: CVD ΔE ≥ 11,8);
+ * "Outros" é o cinza neutro. Contraste < 3:1 em algumas → gráfico sempre com rótulo.
+ */
 export const LOAN_EXPENSE_CATEGORIES = [
-  { value: 'manutencao', label: 'Manutenção', color: '#3b82f6' },
-  { value: 'impostos', label: 'Impostos e taxas', color: '#f59e0b' },
-  { value: 'seguro', label: 'Seguro', color: '#8b5cf6' },
-  { value: 'combustivel', label: 'Combustível', color: '#ef4444' },
-  { value: 'outros', label: 'Outros', color: '#71717a' },
+  { value: 'manutencao', label: 'Manutenção', color: '#257de0' },
+  { value: 'combustivel', label: 'Combustível', color: '#f47230' },
+  { value: 'impostos', label: 'IPVA e taxas', color: '#00b894' },
+  { value: 'seguro', label: 'Seguro', color: '#f2a600' },
+  { value: 'multas', label: 'Multas', color: '#ee7fac' },
+  { value: 'estacionamento', label: 'Estacionamento e pedágio', color: '#008a17' },
+  { value: 'outros', label: 'Outros', color: '#a1a1aa' },
 ];
 export const loanExpenseCategory = (value) =>
   LOAN_EXPENSE_CATEGORIES.find((c) => c.value === value) || LOAN_EXPENSE_CATEGORIES[LOAN_EXPENSE_CATEGORIES.length - 1];

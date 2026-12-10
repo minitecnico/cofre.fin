@@ -4,14 +4,18 @@ import { loanService } from '../services';
 import { LOAN_EXPENSE_CATEGORIES, loanExpenseCategory, RECEIPT_ACCEPT } from '../constants';
 import { formatCurrency, formatDate, parseAmount, todayISO, toAmountInput } from '../utils/format';
 
-const EMPTY = { description: '', amount: '', date: '', category: 'manutencao', notes: '' };
+const EMPTY = { description: '', amount: '', date: '', category: 'manutencao', notes: '', odometer: '', liters: '' };
 
 /**
- * Despesas adicionais do bem financiado (ex.: carro → manutenção, IPVA,
- * seguro), com anexo opcional. Caderno à parte: não entra nas despesas do mês
- * nem no saldo — serve pra saber quanto o bem custou de verdade.
+ * Despesas do veículo / do bem financiado (manutenção, combustível, IPVA,
+ * seguro…), com km, litros e anexo opcionais. Caderno à parte: não entra nas
+ * despesas do mês nem no saldo — serve pra saber quanto o bem custa de verdade.
+ *
+ * @param {{ groupId?: string, vehicleId?: string }} scope - empréstimo e/ou veículo (a lista é a união)
+ * @param {number|null} paidParcels - no empréstimo: soma das parcelas pagas (card "Custo até agora")
+ * @param {Function} [onChange] - avisa a página quando a lista muda (gráficos do veículo)
  */
-export default function LoanExpenses({ groupId, paidParcels }) {
+export default function LoanExpenses({ scope, paidParcels = null, onChange }) {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -20,13 +24,15 @@ export default function LoanExpenses({ groupId, paidParcels }) {
 
   const load = useCallback(async () => {
     try {
-      setExpenses(await loanService.listExpenses(groupId));
+      const list = await loanService.listExpenses(scope);
+      setExpenses(list);
+      onChange?.(list);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [groupId]);
+  }, [scope.groupId, scope.vehicleId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load]);
 
@@ -40,7 +46,7 @@ export default function LoanExpenses({ groupId, paidParcels }) {
   if (editing) {
     return (
       <ExpenseForm
-        groupId={groupId}
+        scope={scope}
         expense={editing === 'new' ? null : editing}
         onDone={async () => { setEditing(null); await load(); }}
         onCancel={() => setEditing(null)}
@@ -50,17 +56,19 @@ export default function LoanExpenses({ groupId, paidParcels }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className={`grid gap-3 ${paidParcels != null ? 'grid-cols-2' : 'grid-cols-1'}`}>
         <div className="rounded-2xl border border-hairline-light bg-white p-4 min-w-0">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-ink-500">Despesas adicionais</p>
+          <p className="text-[10px] uppercase tracking-widest font-bold text-ink-500">{paidParcels != null ? 'Despesas adicionais' : 'Total de despesas'}</p>
           <p className="font-display text-lg font-bold tabular-nums mt-1 break-words">{formatCurrency(total)}</p>
           <p className="text-[11px] text-ink-500 mt-0.5">{expenses.length} {expenses.length === 1 ? 'lançamento' : 'lançamentos'}</p>
         </div>
-        <div className="rounded-2xl border border-hairline-light bg-white p-4 min-w-0">
-          <p className="text-[10px] uppercase tracking-widest font-bold text-ink-500">Custo até agora</p>
-          <p className="font-display text-lg font-bold tabular-nums mt-1 break-words">{formatCurrency(paidParcels + total)}</p>
-          <p className="text-[11px] text-ink-500 mt-0.5">Parcelas pagas + despesas</p>
-        </div>
+        {paidParcels != null && (
+          <div className="rounded-2xl border border-hairline-light bg-white p-4 min-w-0">
+            <p className="text-[10px] uppercase tracking-widest font-bold text-ink-500">Custo até agora</p>
+            <p className="font-display text-lg font-bold tabular-nums mt-1 break-words">{formatCurrency(paidParcels + total)}</p>
+            <p className="text-[11px] text-ink-500 mt-0.5">Parcelas pagas + despesas</p>
+          </div>
+        )}
       </div>
 
       {byCategory.length > 0 && (
@@ -86,8 +94,8 @@ export default function LoanExpenses({ groupId, paidParcels }) {
         <div className="h-16 bg-ink-100 animate-pulse rounded-xl" />
       ) : expenses.length === 0 ? (
         <p className="text-sm text-ink-500 text-center py-4">
-          Anote aqui o que a compra custa além das parcelas: manutenção, IPVA, seguro, combustível…
-          Não entra nas despesas do mês nem no saldo.
+          Anote aqui os gastos: manutenção, combustível, IPVA, seguro, multas…
+          Com o km do painel, o Cofre calcula custo por km e consumo. Não entra nas despesas do mês nem no saldo.
         </p>
       ) : (
         <ul className="rounded-2xl border border-hairline-light bg-white divide-y divide-hairline-light overflow-hidden">
@@ -100,7 +108,9 @@ export default function LoanExpenses({ groupId, paidParcels }) {
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-ink-900 truncate">{e.description}</span>
                     <span className="block text-xs text-ink-500 truncate">
-                      {formatDate(e.date, 'numeric')} · {cat.label}{e.notes ? ` · ${e.notes}` : ''}
+                      {[formatDate(e.date, 'numeric'), cat.label,
+                        e.odometer != null && `${Number(e.odometer).toLocaleString('pt-BR')} km`,
+                        e.liters != null && `${String(e.liters).replace('.', ',')} L`, e.notes].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                   <span className="font-display font-bold tabular-nums text-ink-900 flex-shrink-0">{formatCurrency(e.amount)}</span>
@@ -121,9 +131,13 @@ export default function LoanExpenses({ groupId, paidParcels }) {
 }
 
 /** Criar/editar uma despesa adicional (excluir fica aqui dentro, com confirmação). */
-function ExpenseForm({ groupId, expense, onDone, onCancel }) {
+function ExpenseForm({ scope, expense, onDone, onCancel }) {
   const [form, setForm] = useState(() => (expense
-    ? { description: expense.description, amount: toAmountInput(expense.amount), date: expense.date, category: expense.category, notes: expense.notes || '' }
+    ? {
+      description: expense.description, amount: toAmountInput(expense.amount), date: expense.date, category: expense.category,
+      notes: expense.notes || '', odometer: expense.odometer != null ? String(expense.odometer) : '',
+      liters: expense.liters != null ? toAmountInput(expense.liters) : '',
+    }
     : { ...EMPTY, date: todayISO() }));
   const [file, setFile] = useState(null);
   const [removeFile, setRemoveFile] = useState(false);
@@ -152,12 +166,17 @@ function ExpenseForm({ groupId, expense, onDone, onCancel }) {
     if (!form.description.trim()) return setError('Informe a descrição.');
     if (!(amount > 0)) return setError('Informe um valor maior que zero.');
     if (!form.date) return setError('Informe a data.');
-    run(() => loanService.saveExpense(groupId, expense, {
+    const odometer = form.odometer.trim() === '' ? null : Number(form.odometer.replace(/\D/g, ''));
+    const liters = form.category !== 'combustivel' || form.liters.trim() === '' ? null : parseAmount(form.liters);
+    if (liters != null && !(liters > 0)) return setError('Litros inválidos.');
+    run(() => loanService.saveExpense(scope, expense, {
       description: form.description.trim(),
       amount,
       date: form.date,
       category: form.category,
       notes: form.notes.trim() || null,
+      odometer,
+      liters,
     }, { file, removeFile }));
   }
 
@@ -174,7 +193,7 @@ function ExpenseForm({ groupId, expense, onDone, onCancel }) {
       <div>
         <label className="label">Descrição</label>
         <input className="input-field" value={form.description} onChange={set('description')} maxLength={200}
-          placeholder="Ex.: troca de óleo, IPVA 2027, seguro anual" required />
+          placeholder="Ex.: troca de óleo, IPVA 2027, abastecimento" required />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -208,10 +227,28 @@ function ExpenseForm({ groupId, expense, onDone, onCancel }) {
         </div>
       </div>
 
+      <div className={`grid gap-3 ${form.category === 'combustivel' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        <div className="min-w-0">
+          <label className="label">Km no painel <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
+          <input className="input-field font-mono" type="text" inputMode="numeric" value={form.odometer} onChange={set('odometer')}
+            placeholder="Ex.: 45200" maxLength={9} />
+        </div>
+        {form.category === 'combustivel' && (
+          <div className="min-w-0">
+            <label className="label">Litros <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
+            <input className="input-field font-mono text-right" type="text" inputMode="decimal" value={form.liters} onChange={set('liters')}
+              placeholder="0,00" />
+          </div>
+        )}
+      </div>
+      <p className="text-[11px] text-ink-500 -mt-2">
+        Com o km em cada lançamento o Cofre calcula o custo por km; no abastecimento, com os litros, o consumo médio.
+      </p>
+
       <div>
         <label className="label">Observações <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
         <textarea className="input-field resize-y" rows={2} maxLength={2000} value={form.notes} onChange={set('notes')}
-          placeholder="Ex.: oficina, km do carro, garantia até…" />
+          placeholder="Ex.: oficina, garantia até…" />
       </div>
 
       <div>

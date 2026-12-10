@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link2, Loader2, Unlink } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Link2, Loader2, Unlink, ChevronRight } from 'lucide-react';
 import VehicleCard from './VehicleCard';
 import VehicleForm from './VehicleForm';
 import { vehicleService } from '../services/vehicles';
@@ -60,6 +61,10 @@ export default function LoanVehicle({ groupId }) {
       {vehicle ? (
         <>
           <VehicleCard vehicle={vehicle} onEdit={() => setMode('form')} onChange={setVehicle} showLoanLink={false} />
+          <Link to={`/veiculos/${vehicle.id}`} className="btn-accent w-full min-h-[48px]">
+            Abrir gestão do veículo <ChevronRight className="w-4 h-4" />
+          </Link>
+          <p className="text-xs text-ink-500 text-center -mt-2">Gastos, gráficos, consumo e documentos do carro.</p>
           <button type="button" disabled={busy} onClick={() => run(() => vehicleService.setLoan(vehicle.id, null))}
             className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] text-sm font-semibold text-ink-500 hover:text-ink-900 disabled:opacity-60">
             {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Unlink className="w-4 h-4" />} Desvincular deste empréstimo

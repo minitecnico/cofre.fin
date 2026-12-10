@@ -8,7 +8,7 @@ import { formatDate } from '../utils/format';
  * Comprovantes do empréstimo (pagamento de parcela, contrato, quitação…).
  * Só o dono vê — não vão no link público nem pra quem acompanha.
  */
-export default function LoanReceipts({ groupId }) {
+export default function LoanReceipts({ scope }) {
   const [receipts, setReceipts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
@@ -17,13 +17,13 @@ export default function LoanReceipts({ groupId }) {
 
   const load = useCallback(async () => {
     try {
-      setReceipts(await loanService.listReceipts(groupId));
+      setReceipts(await loanService.listReceipts(scope));
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
-  }, [groupId]);
+  }, [scope.groupId, scope.vehicleId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load]);
 
@@ -34,7 +34,7 @@ export default function LoanReceipts({ groupId }) {
     setError(null);
     setUploading(true);
     try {
-      await loanService.uploadReceipt(groupId, file);
+      await loanService.uploadReceipt(scope, file);
       await load();
     } catch (err) {
       setError(err.message);
@@ -60,7 +60,7 @@ export default function LoanReceipts({ groupId }) {
       <div>
         <p className="font-display font-bold flex items-center gap-1.5"><Paperclip className="w-4 h-4" /> Documentos e comprovantes</p>
         <p className="text-sm text-ink-500 mt-0.5">
-          Contrato, documento do bem, comprovantes de pagamento… Imagem ou PDF, até 5 MB.
+          Contrato, CRLV, apólice, notas e comprovantes… Imagem ou PDF, até 5 MB.
           Só você vê — não aparecem no link nem pra quem acompanha.
         </p>
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Car, Plus, Search } from 'lucide-react';
 import Modal from '../components/Modal';
 import VehicleCard from '../components/VehicleCard';
@@ -13,11 +13,11 @@ const TABS = [
 ];
 
 /**
- * Veículos: a ficha de cada carro/moto (placa, FIPE, IPVA) e a consulta à
- * Tabela FIPE. Despesas e documentos do carro financiado ficam no empréstimo
- * (aba Veículo do detalhe), ligado pela ficha.
+ * Veículos: os carros/motos (cada um abre a gestão em /veiculos/:id — gastos,
+ * gráficos, documentos, ficha) e a consulta à Tabela FIPE.
  */
 export default function Vehicles() {
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const tab = searchParams.get('aba') === 'fipe' ? 'fipe' : 'meus';
   const setTab = (id) => setSearchParams(id === 'meus' ? {} : { aba: id });
@@ -25,8 +25,7 @@ export default function Vehicles() {
   const [vehicles, setVehicles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  // null = fechado; 'new' = cadastrando; objeto = editando
-  const [editing, setEditing] = useState(null);
+  const [creating, setCreating] = useState(false);
 
   async function load() {
     try {
@@ -101,33 +100,26 @@ export default function Vehicles() {
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
               {vehicles.map((v) => (
-                <VehicleCard key={v.id} vehicle={v} onEdit={() => setEditing(v)} onChange={replace} />
+                <VehicleCard key={v.id} vehicle={v} onChange={replace} openTo={`/veiculos/${v.id}`} />
               ))}
             </div>
           )}
 
-          <button type="button" onClick={() => setEditing('new')} className="btn-accent w-full min-h-[56px]">
+          <button type="button" onClick={() => setCreating(true)} className="btn-accent w-full min-h-[56px]">
             <Plus className="w-5 h-5" strokeWidth={2.5} /> Cadastrar veículo
           </button>
           <p className="text-xs text-ink-500 text-center">
-            Carro financiado? Cadastre pela aba Veículo do empréstimo (Recorrências → Empréstimos) para ligar as parcelas, despesas e documentos.
+            Carro financiado? Na aba Veículo do empréstimo (Recorrências → Empréstimos) você liga o veículo às parcelas.
           </p>
         </div>
       )}
 
-      <Modal isOpen={!!editing} onClose={() => setEditing(null)} title={editing === 'new' ? 'Novo veículo' : 'Editar veículo'}>
-        {editing && (
+      <Modal isOpen={creating} onClose={() => setCreating(false)} title="Novo veículo">
+        {creating && (
           <VehicleForm
-            vehicle={editing === 'new' ? null : editing}
-            onSaved={(v) => {
-              setVehicles((vs) => (editing === 'new' ? [...vs, v] : vs.map((x) => (x.id === v.id ? v : x))));
-              setEditing(null);
-            }}
-            onCancel={() => setEditing(null)}
-            onDeleted={() => {
-              setVehicles((vs) => vs.filter((x) => x.id !== editing.id));
-              setEditing(null);
-            }}
+            vehicle={null}
+            onSaved={(v) => navigate(`/veiculos/${v.id}`)}
+            onCancel={() => setCreating(false)}
           />
         )}
       </Modal>

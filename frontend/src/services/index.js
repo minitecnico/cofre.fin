@@ -617,17 +617,74 @@ export function summarizeLoan(g) {
 
 const LOAN_RECEIPTS_BUCKET = 'loan-receipts';
 
+/** Completa o escopo: empréstimo → veículo ligado a ele, e vice-versa. */
+async function expandScope({ groupId = null, vehicleId = null }) {
+  if (groupId && !vehicleId) {
+    const { data, error } = await supabase.from('vehicles').select('id').eq('installment_group_id', groupId).maybeSingle();
+    if (error) throw error;
+    vehicleId = data?.id || null;
+  } else if (vehicleId && !groupId) {
+    const { data, error } = await supabase.from('vehicles').select('installment_group_id').eq('id', vehicleId).maybeSingle();
+    if (error) throw error;
+    groupId = data?.installment_group_id || null;
+  }
+  return { groupId, vehicleId };
+}
+
+const scopeFilter = ({ groupId, vehicleId }) =>
+  [vehicleId && `vehicle_id.eq.${vehicleId}`, groupId && `installment_group_id.eq.${groupId}`].filter(Boolean).join(',');
+
+const scopeColumns = ({ groupId, vehicleId }) => ({ installment_group_id: groupId, vehicle_id: vehicleId });
+
+/** Acrescenta `url` assinada (1h) às linhas com arquivo. */
+async function signRows(rows) {
+  const paths = rows.filter((r) => r.file_path).map((r) => r.file_path);
+  if (!paths.length) return rows;
+  const { data, error } = await supabase.storage.from(LOAN_RECEIPTS_BUCKET).createSignedUrls(paths, 60 * 60);
+  if (error) throw error;
+  const urlByPath = Object.fromEntries(data.map((u) => [u.path, u.signedUrl]));
+  return rows.map((r) => ({ ...r, url: r.file_path ? urlByPath[r.file_path] || null : null }));
+}
+
 /**
- * Sobe um anexo do empréstimo (documento ou nota de despesa) no bucket privado.
- * A 1ª pasta do path é o user_id — é o que a policy do Storage confere.
+ * Ao excluir o empréstimo ou o veículo: despesa/documento só dele é apagado
+ * (com o arquivo); o que também é do outro perde só este vínculo.
+ * @param {'installment_group_id'|'vehicle_id'} column
  */
-async function uploadLoanFile(groupId, file) {
+export async function detachOrDelete(column, id) {
+  const other = column === 'vehicle_id' ? 'installment_group_id' : 'vehicle_id';
+  for (const table of ['loan_expenses', 'loan_receipts']) {
+    const { data, error } = await supabase.from(table).select(`id, file_path, ${other}`).eq(column, id);
+    if (error) throw error;
+    const shared = data.filter((r) => r[other]).map((r) => r.id);
+    const own = data.filter((r) => !r[other]);
+    if (shared.length) {
+      const { error: e } = await supabase.from(table).update({ [column]: null }).in('id', shared);
+      if (e) throw e;
+    }
+    const files = own.map((r) => r.file_path).filter(Boolean);
+    if (files.length) {
+      const { error: e } = await supabase.storage.from(LOAN_RECEIPTS_BUCKET).remove(files);
+      if (e) throw e;
+    }
+    if (own.length) {
+      const { error: e } = await supabase.from(table).delete().in('id', own.map((r) => r.id));
+      if (e) throw e;
+    }
+  }
+}
+
+/**
+ * Sobe um anexo (documento ou nota de despesa) no bucket privado, em
+ * {user_id}/{veículo ou empréstimo}/… — a policy do Storage confere a 1ª pasta.
+ */
+async function uploadLoanFile(folder, file) {
   const ext = RECEIPT_EXT[file.type];
   if (!ext) throw new Error('Envie uma imagem (JPG, PNG ou WEBP) ou um PDF.');
   if (file.size > RECEIPT_MAX_BYTES) throw new Error('Arquivo muito grande — o limite é 5 MB.');
 
   const userId = await currentUserId();
-  const path = `${userId}/${groupId}/${crypto.randomUUID()}.${ext}`;
+  const path = `${userId}/${folder}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage
     .from(LOAN_RECEIPTS_BUCKET)
     .upload(path, file, { contentType: file.type });
@@ -784,12 +841,9 @@ export const loanService = {
     if (error) throw error;
   },
 
-  /** Exclui o empréstimo inteiro: parcelas (das duas tabelas), meta, convites, link, documentos e despesas adicionais (o veículo fica, sem vínculo). */
+  /** Exclui o empréstimo inteiro: parcelas (das duas tabelas), meta, convites, link, documentos e despesas adicionais (o veículo e o que é dele ficam, sem vínculo). */
   async remove(groupId) {
-    const receipts = await loanService.listReceipts(groupId, { signed: false });
-    for (const r of receipts) await loanService.removeReceipt(r);
-    const expenses = await loanService.listExpenses(groupId, { signed: false });
-    for (const e of expenses) await loanService.removeExpense(e);
+    await detachOrDelete('installment_group_id', groupId);
     // O veículo continua; só perde o vínculo com o empréstimo
     const { error: vErr } = await supabase.from('vehicles').update({ installment_group_id: null }).eq('installment_group_id', groupId);
     if (vErr) throw vErr;
@@ -862,32 +916,29 @@ export const loanService = {
     if (error) throw error;
   },
 
-  // ── Comprovantes (migration_loan_receipts.sql) — só o dono ─────────────
+  // ── Documentos e despesas adicionais — só o dono ───────────────────────
+  // Pertencem ao empréstimo, ao veículo ou aos dois (migration_vehicle_management.sql).
+  // `scope` = { groupId } e/ou { vehicleId }: a lista é a união dos dois.
 
-  /** Comprovantes do empréstimo (mais recentes primeiro), com `url` assinada válida por 1h. */
-  async listReceipts(groupId, { signed = true } = {}) {
+  /** Documentos (mais recentes primeiro), com `url` assinada válida por 1h. */
+  async listReceipts(scope) {
+    const full = await expandScope(scope);
     const { data, error } = await supabase
       .from('loan_receipts')
       .select('*')
-      .eq('installment_group_id', groupId)
+      .or(scopeFilter(full))
       .order('created_at', { ascending: false });
     if (error) throw error;
-    if (!data.length || !signed) return data;
-
-    const { data: urls, error: signErr } = await supabase.storage
-      .from(LOAN_RECEIPTS_BUCKET)
-      .createSignedUrls(data.map((r) => r.file_path), 60 * 60);
-    if (signErr) throw signErr;
-    const urlByPath = Object.fromEntries(urls.map((u) => [u.path, u.signedUrl]));
-    return data.map((r) => ({ ...r, url: urlByPath[r.file_path] || null }));
+    return signRows(data);
   },
 
   /** Sobe o arquivo e registra. */
-  async uploadReceipt(groupId, file) {
-    const { userId, path } = await uploadLoanFile(groupId, file);
+  async uploadReceipt(scope, file) {
+    const full = await expandScope(scope);
+    const { userId, path } = await uploadLoanFile(full.vehicleId || full.groupId, file);
     const { error } = await supabase.from('loan_receipts').insert({
       user_id: userId,
-      installment_group_id: groupId,
+      ...scopeColumns(full),
       file_path: path,
       file_name: file.name,
       mime_type: file.type,
@@ -906,38 +957,32 @@ export const loanService = {
     if (error) throw error;
   },
 
-  // ── Despesas adicionais (migration_loan_expenses.sql) — só o dono ──────
-  // Caderno à parte: não entram em transactions nem no saldo.
-
-  /** Despesas do empréstimo (mais recentes primeiro); quem tem anexo vem com `url` assinada (1h). */
-  async listExpenses(groupId, { signed = true } = {}) {
+  /**
+   * Despesas adicionais (mais recentes primeiro); quem tem anexo vem com `url`
+   * assinada (1h). Caderno à parte: não entram em transactions nem no saldo.
+   */
+  async listExpenses(scope) {
+    const full = await expandScope(scope);
     const { data, error } = await supabase
       .from('loan_expenses')
       .select('*')
-      .eq('installment_group_id', groupId)
+      .or(scopeFilter(full))
       .order('date', { ascending: false })
       .order('created_at', { ascending: false });
     if (error) throw error;
-    const paths = data.filter((e) => e.file_path).map((e) => e.file_path);
-    if (!paths.length || !signed) return data;
-
-    const { data: urls, error: signErr } = await supabase.storage
-      .from(LOAN_RECEIPTS_BUCKET)
-      .createSignedUrls(paths, 60 * 60);
-    if (signErr) throw signErr;
-    const urlByPath = Object.fromEntries(urls.map((u) => [u.path, u.signedUrl]));
-    return data.map((e) => ({ ...e, url: e.file_path ? urlByPath[e.file_path] || null : null }));
+    return signRows(data);
   },
 
   /**
    * Cria (sem `expense`) ou edita uma despesa. `file` novo substitui o anexo;
    * `removeFile` tira o anexo atual.
    */
-  async saveExpense(groupId, expense, fields, { file = null, removeFile = false } = {}) {
+  async saveExpense(scope, expense, fields, { file = null, removeFile = false } = {}) {
+    const full = await expandScope(scope);
     const row = { ...fields };
     let uploaded = null;
     if (file) {
-      uploaded = await uploadLoanFile(groupId, file);
+      uploaded = await uploadLoanFile(full.vehicleId || full.groupId, file);
       Object.assign(row, { file_path: uploaded.path, file_name: file.name, mime_type: file.type });
     } else if (removeFile) {
       Object.assign(row, { file_path: null, file_name: null, mime_type: null });
@@ -946,7 +991,7 @@ export const loanService = {
     const { error } = expense
       ? await supabase.from('loan_expenses').update(row).eq('id', expense.id)
       : await supabase.from('loan_expenses').insert({
-        ...row, user_id: uploaded?.userId || await currentUserId(), installment_group_id: groupId,
+        ...row, user_id: uploaded?.userId || await currentUserId(), ...scopeColumns(full),
       });
     if (error) {
       if (uploaded) await supabase.storage.from(LOAN_RECEIPTS_BUCKET).remove([uploaded.path]);

@@ -14,6 +14,7 @@ import Recurring from './pages/Recurring';
 import Settings from './pages/Settings';
 import Goals from './pages/Goals';
 import Vehicles from './pages/Vehicles';
+import VehicleDetail from './pages/VehicleDetail';
 import ImportExport from './pages/ImportExport';
 import PixPay from './pages/PixPay';
 // Viagens fica no bundle principal (não lazy): precisa abrir sem internet, e
@@ -90,6 +91,7 @@ export default function App() {
               <Route path="cards" element={<Cards />} />
               <Route path="categories" element={<Categories />} />
               <Route path="veiculos" element={<Vehicles />} />
+              <Route path="veiculos/:id" element={<VehicleDetail />} />
               {/* Tabela FIPE virou aba de Veículos — link antigo continua valendo */}
               <Route path="fipe" element={<Navigate to="/veiculos?aba=fipe" replace />} />
               <Route path="settings" element={<Settings />} />

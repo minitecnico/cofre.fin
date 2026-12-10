@@ -46,14 +46,14 @@ function SoftTooltip({ active, payload }) {
 }
 
 /** Donut de gastos por categoria do mês + lista com valor, % e barra. */
-export function CategoryChart({ data = [] }) {
+export function CategoryChart({ data = [], subtitle = 'Distribuição do mês' }) {
   const total = data.reduce((s, d) => s + d.total, 0);
 
   return (
     <div className="card-flat p-4 md:p-5 h-full">
       <div className="mb-3 md:mb-4">
         <h3 className="font-display text-base md:text-lg font-bold tracking-tight">Gastos por categoria</h3>
-        <p className="text-[11px] md:text-xs text-ink-500">Distribuição do mês</p>
+        <p className="text-[11px] md:text-xs text-ink-500">{subtitle}</p>
       </div>
       <div className="grid grid-cols-2 gap-3 md:gap-4 items-center">
         {/* Donut fino com total no centro */}
