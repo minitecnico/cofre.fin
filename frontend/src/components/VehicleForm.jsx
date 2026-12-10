@@ -106,7 +106,7 @@ export default function VehicleForm({ vehicle, loanGroupId = null, onSaved, onCa
     <div className="space-y-4 animate-fade-in">
       <p className="font-display font-bold">{vehicle ? 'Editar veículo' : 'Cadastrar veículo'}</p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3">
         <div className="min-w-0">
           <label className="label">Placa</label>
           <input className="input-field font-mono uppercase" value={form.plate} maxLength={8}
@@ -138,7 +138,7 @@ export default function VehicleForm({ vehicle, loanGroupId = null, onSaved, onCa
         {showFipe && <FipeLookup compact onUse={applyFipe} />}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="min-w-0">
           <label className="label">Marca</label>
           <input className="input-field" value={form.brand} onChange={set('brand')} maxLength={100} placeholder="Ex.: Chevrolet" />
@@ -165,7 +165,8 @@ export default function VehicleForm({ vehicle, loanGroupId = null, onSaved, onCa
         </div>
       </div>
 
-      <div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 items-start">
+      <div className="min-w-0">
         <label className="label">Vencimento do IPVA <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
         <input className="input-field min-w-0" type="date" value={form.ipva_due} onChange={set('ipva_due')} />
         <p className="text-[11px] text-ink-500 mt-1.5">
@@ -175,37 +176,41 @@ export default function VehicleForm({ vehicle, loanGroupId = null, onSaved, onCa
         </p>
       </div>
 
-      <div>
+      <div className="min-w-0">
         <label className="label">Observações <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
         <textarea className="input-field resize-y" rows={2} maxLength={2000} value={form.notes} onChange={set('notes')}
           placeholder="Ex.: chassi, seguradora, revisão a cada 10 mil km…" />
+      </div>
       </div>
 
       {error && (
         <div className="px-4 py-3 bg-red-50 border border-negative text-negative text-sm rounded-xl">{error}</div>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={onCancel} className="btn-ghost min-h-[44px]">Cancelar</button>
-        <button type="button" onClick={save} disabled={busy} className="btn-primary min-h-[44px] disabled:opacity-60">
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Salvar'}
-        </button>
-      </div>
-
-      {vehicle && onDeleted && (confirmDelete ? (
+      {vehicle && onDeleted && confirmDelete && (
         <div className="px-3 py-3 rounded-xl bg-red-50 border border-negative/30 space-y-2">
-          <p className="text-sm text-ink-700">Excluir este veículo? O empréstimo e as despesas continuam. Não dá pra desfazer.</p>
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setConfirmDelete(false)} className="btn-ghost min-h-[44px]">Voltar</button>
-            <button type="button" disabled={busy} onClick={remove} className="btn-danger min-h-[44px] disabled:opacity-60">Excluir</button>
+          <p className="text-sm text-ink-700">Excluir este veículo? Despesas e documentos só dele vão junto; os do empréstimo continuam. Não dá pra desfazer.</p>
+          <div className="flex gap-2 justify-end">
+            <button type="button" onClick={() => setConfirmDelete(false)} className="btn-ghost min-h-[44px] flex-1 sm:flex-none">Voltar</button>
+            <button type="button" disabled={busy} onClick={remove} className="btn-danger min-h-[44px] flex-1 sm:flex-none disabled:opacity-60">Excluir</button>
           </div>
         </div>
-      ) : (
-        <button type="button" onClick={() => setConfirmDelete(true)}
-          className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] text-sm font-semibold text-ink-500 hover:text-negative">
-          <Trash2 className="w-4 h-4" /> Excluir veículo
-        </button>
-      ))}
+      )}
+
+      <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 pt-1">
+        {vehicle && onDeleted && !confirmDelete && (
+          <button type="button" onClick={() => setConfirmDelete(true)}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-lg text-sm font-semibold text-ink-500 hover:text-negative">
+            <Trash2 className="w-4 h-4" /> Excluir veículo
+          </button>
+        )}
+        <div className="grid grid-cols-2 sm:flex gap-2 sm:ml-auto">
+          <button type="button" onClick={onCancel} className="btn-ghost min-h-[44px] sm:min-w-[120px]">Cancelar</button>
+          <button type="button" onClick={save} disabled={busy} className="btn-primary min-h-[44px] sm:min-w-[140px] disabled:opacity-60">
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Salvar'}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

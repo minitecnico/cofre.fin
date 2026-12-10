@@ -79,17 +79,22 @@ export default function VehicleDetail() {
         <Link to="/veiculos" className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-500 hover:text-ink-900 min-h-[44px] -mt-2">
           <ArrowLeft className="w-4 h-4" /> Veículos
         </Link>
-        <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold leading-tight tracking-tight flex items-center gap-2 md:gap-3">
-          <Car className="w-7 h-7 md:w-9 md:h-9 flex-shrink-0 text-accent" strokeWidth={2.25} />
-          <span className="min-w-0 break-words">{title}</span>
-        </h1>
-        {vehicle.plate && (
-          <p className="mt-2">
-            <span className="px-2 py-0.5 rounded-md border border-ink-300 bg-white font-mono font-bold text-sm tracking-wider">
-              {formatPlate(vehicle.plate)}
-            </span>
-          </p>
-        )}
+        <div className="flex items-start gap-3">
+          <span className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
+            <Car className="w-5 h-5 md:w-6 md:h-6 text-ink-950" strokeWidth={2.25} />
+          </span>
+          <div className="min-w-0">
+            <h1 className="font-display text-xl sm:text-2xl md:text-3xl font-bold leading-tight tracking-tight break-words">{title}</h1>
+            <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-500">
+              {vehicle.plate && (
+                <span className="px-2 py-0.5 rounded-md border border-ink-300 bg-white font-mono font-bold text-ink-900 tracking-wider">
+                  {formatPlate(vehicle.plate)}
+                </span>
+              )}
+              {[vehicle.uf, vehicle.model_year, vehicle.color].filter(Boolean).join(' · ')}
+            </p>
+          </div>
+        </div>
       </div>
 
       <nav className="flex gap-1 overflow-x-auto -mx-1 px-1 pb-1 scrollbar-hide">
@@ -164,12 +169,16 @@ export default function VehicleDetail() {
         </div>
       )}
 
-      {tab === 'despesas' && <LoanExpenses scope={scope} onChange={setExpenses} />}
+      {tab === 'despesas' && (
+        <div className="card-flat p-4 md:p-6 max-w-4xl">
+          <LoanExpenses scope={scope} onChange={setExpenses} />
+        </div>
+      )}
 
-      {tab === 'documentos' && <LoanReceipts scope={scope} />}
+      {tab === 'documentos' && <div className="max-w-4xl"><LoanReceipts scope={scope} /></div>}
 
       {tab === 'dados' && (
-        <div className="card-flat p-4 md:p-6 max-w-2xl">
+        <div className="card-flat p-4 md:p-6 max-w-4xl">
           <VehicleForm
             vehicle={vehicle}
             onSaved={(v) => { setVehicle(v); setTab('resumo'); }}

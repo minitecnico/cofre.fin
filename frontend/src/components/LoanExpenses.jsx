@@ -71,8 +71,8 @@ export default function LoanExpenses({ scope, paidParcels = null, onChange }) {
         )}
       </div>
 
-      {byCategory.length > 0 && (
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-start gap-3">
+        <div className="flex flex-wrap gap-2 flex-1 min-w-0">
           {byCategory.map((c) => (
             <span key={c.value} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-soft text-xs font-semibold text-ink-700">
               <span className="w-2 h-2 rounded-full" style={{ background: c.color }} />
@@ -80,11 +80,10 @@ export default function LoanExpenses({ scope, paidParcels = null, onChange }) {
             </span>
           ))}
         </div>
-      )}
-
-      <button type="button" onClick={() => setEditing('new')} className="btn-accent w-full min-h-[48px]">
-        <Plus className="w-5 h-5" strokeWidth={2.5} /> Adicionar despesa
-      </button>
+        <button type="button" onClick={() => setEditing('new')} className="btn-accent w-full sm:w-auto min-h-[44px] flex-shrink-0">
+          <Plus className="w-4 h-4" strokeWidth={2.5} /> Adicionar despesa
+        </button>
+      </div>
 
       {error && (
         <div className="px-4 py-3 bg-red-50 border border-negative text-negative text-sm rounded-xl">{error}</div>
@@ -196,7 +195,26 @@ function ExpenseForm({ scope, expense, onDone, onCancel }) {
           placeholder="Ex.: troca de óleo, IPVA 2027, abastecimento" required />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div>
+        <label className="label">Categoria</label>
+        <div className="flex flex-wrap gap-2">
+          {LOAN_EXPENSE_CATEGORIES.map((c) => {
+            const active = form.category === c.value;
+            return (
+              <button key={c.value} type="button" aria-pressed={active}
+                onClick={() => setForm((f) => ({ ...f, category: c.value }))}
+                className={`inline-flex items-center gap-1.5 px-3 min-h-[40px] rounded-full border text-xs font-semibold transition-colors ${
+                  active ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-700 hover:border-ink-400'
+                }`}>
+                <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: c.color }} />
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className={`grid grid-cols-2 gap-3 ${form.category === 'combustivel' ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
         <div className="min-w-0">
           <label className="label">Valor</label>
           <input className="input-field font-mono text-right" type="text" inputMode="decimal" value={form.amount}
@@ -206,102 +224,83 @@ function ExpenseForm({ scope, expense, onDone, onCancel }) {
           <label className="label">Data</label>
           <input className="input-field min-w-0" type="date" value={form.date} onChange={set('date')} required />
         </div>
-      </div>
-
-      <div>
-        <label className="label">Categoria</label>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {LOAN_EXPENSE_CATEGORIES.map((c) => {
-            const active = form.category === c.value;
-            return (
-              <button key={c.value} type="button" aria-pressed={active}
-                onClick={() => setForm((f) => ({ ...f, category: c.value }))}
-                className={`min-h-[44px] px-3 rounded-xl border flex items-center gap-2 text-xs font-semibold transition-colors ${
-                  active ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-700 hover:border-ink-400'
-                }`}>
-                <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: c.color }} />
-                <span className="truncate">{c.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className={`grid gap-3 ${form.category === 'combustivel' ? 'grid-cols-2' : 'grid-cols-1'}`}>
         <div className="min-w-0">
-          <label className="label">Km no painel <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
+          <label className="label">Km no painel</label>
           <input className="input-field font-mono" type="text" inputMode="numeric" value={form.odometer} onChange={set('odometer')}
-            placeholder="Ex.: 45200" maxLength={9} />
+            placeholder="Opcional" maxLength={9} />
         </div>
         {form.category === 'combustivel' && (
           <div className="min-w-0">
-            <label className="label">Litros <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
+            <label className="label">Litros</label>
             <input className="input-field font-mono text-right" type="text" inputMode="decimal" value={form.liters} onChange={set('liters')}
-              placeholder="0,00" />
+              placeholder="Opcional" />
           </div>
         )}
       </div>
       <p className="text-[11px] text-ink-500 -mt-2">
-        Com o km em cada lançamento o Cofre calcula o custo por km; no abastecimento, com os litros, o consumo médio.
+        Km em cada lançamento → custo por km. No abastecimento, com os litros → consumo médio.
       </p>
 
-      <div>
-        <label className="label">Observações <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
-        <textarea className="input-field resize-y" rows={2} maxLength={2000} value={form.notes} onChange={set('notes')}
-          placeholder="Ex.: oficina, garantia até…" />
-      </div>
-
-      <div>
-        <label className="label">Anexo <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
-        {currentFile ? (
-          <div className="flex items-center gap-3 p-2 rounded-xl border border-ink-200">
-            <div className="w-10 h-10 rounded-lg bg-ink-100 flex items-center justify-center flex-shrink-0">
-              <FileText className="w-5 h-5 text-ink-500" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+        <div className="min-w-0">
+          <label className="label">Observações <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
+          <textarea className="input-field resize-y" rows={2} maxLength={2000} value={form.notes} onChange={set('notes')}
+            placeholder="Ex.: oficina, garantia até…" />
+        </div>
+        <div className="min-w-0">
+          <label className="label">Anexo <span className="text-ink-400 font-normal normal-case">(imagem ou PDF, até 5 MB)</span></label>
+          {currentFile ? (
+            <div className="flex items-center gap-3 p-2 rounded-xl border border-ink-200 bg-white">
+              <div className="w-10 h-10 rounded-lg bg-ink-100 flex items-center justify-center flex-shrink-0">
+                <FileText className="w-5 h-5 text-ink-500" />
+              </div>
+              <p className="text-sm font-semibold truncate flex-1 min-w-0">{currentFile}</p>
+              <button type="button" onClick={() => { setFile(null); setRemoveFile(!!expense?.file_path); }}
+                className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 text-ink-400 hover:text-negative hover:bg-red-50"
+                aria-label="Tirar anexo" title="Tirar anexo">
+                <X className="w-4 h-4" />
+              </button>
             </div>
-            <p className="text-sm font-semibold truncate flex-1 min-w-0">{currentFile}</p>
-            <button type="button" onClick={() => { setFile(null); setRemoveFile(!!expense?.file_path); }}
-              className="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 text-ink-400 hover:text-negative hover:bg-red-50"
-              aria-label="Tirar anexo" title="Tirar anexo">
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ) : (
-          <label className="flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] border border-dashed border-ink-300 rounded-xl text-sm font-bold text-ink-700 hover:bg-ink-50 cursor-pointer transition-colors">
-            <Paperclip className="w-4 h-4" /> Anexar nota ou recibo
-            <input type="file" accept={RECEIPT_ACCEPT} onChange={pickFile} className="sr-only" />
-          </label>
-        )}
-        <p className="text-[11px] text-ink-500 mt-1.5">Imagem ou PDF, até 5 MB.</p>
+          ) : (
+            <label className="flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] border border-dashed border-ink-300 rounded-xl text-sm font-bold text-ink-700 hover:bg-ink-50 cursor-pointer transition-colors">
+              <Paperclip className="w-4 h-4" /> Anexar nota ou recibo
+              <input type="file" accept={RECEIPT_ACCEPT} onChange={pickFile} className="sr-only" />
+            </label>
+          )}
+        </div>
       </div>
 
       {error && (
         <div className="px-4 py-3 bg-red-50 border border-negative text-negative text-sm rounded-xl">{error}</div>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={onCancel} className="btn-ghost min-h-[44px]">Cancelar</button>
-        <button type="submit" disabled={busy} className="btn-primary min-h-[44px] disabled:opacity-60">
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Salvar'}
-        </button>
-      </div>
-
-      {expense && (confirmDelete ? (
+      {expense && confirmDelete && (
         <div className="px-3 py-3 rounded-xl bg-red-50 border border-negative/30 space-y-2">
           <p className="text-sm text-ink-700">Excluir esta despesa{expense.file_path ? ' e o anexo' : ''}? Não dá pra desfazer.</p>
-          <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => setConfirmDelete(false)} className="btn-ghost min-h-[44px]">Voltar</button>
+          <div className="flex gap-2 justify-end">
+            <button type="button" onClick={() => setConfirmDelete(false)} className="btn-ghost min-h-[44px] flex-1 sm:flex-none">Voltar</button>
             <button type="button" disabled={busy} onClick={() => run(() => loanService.removeExpense(expense))}
-              className="btn-danger min-h-[44px] disabled:opacity-60">
+              className="btn-danger min-h-[44px] flex-1 sm:flex-none disabled:opacity-60">
               Excluir
             </button>
           </div>
         </div>
-      ) : (
-        <button type="button" onClick={() => setConfirmDelete(true)}
-          className="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] text-sm font-semibold text-ink-500 hover:text-negative">
-          <Trash2 className="w-4 h-4" /> Excluir despesa
-        </button>
-      ))}
+      )}
+
+      <div className="flex flex-col-reverse sm:flex-row sm:items-center gap-2 pt-1">
+        {expense && !confirmDelete && (
+          <button type="button" onClick={() => setConfirmDelete(true)}
+            className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 rounded-lg text-sm font-semibold text-ink-500 hover:text-negative">
+            <Trash2 className="w-4 h-4" /> Excluir despesa
+          </button>
+        )}
+        <div className="grid grid-cols-2 sm:flex gap-2 sm:ml-auto">
+          <button type="button" onClick={onCancel} className="btn-ghost min-h-[44px] sm:min-w-[120px]">Cancelar</button>
+          <button type="submit" disabled={busy} className="btn-primary min-h-[44px] sm:min-w-[140px] disabled:opacity-60">
+            {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Salvar'}
+          </button>
+        </div>
+      </div>
     </form>
   );
 }

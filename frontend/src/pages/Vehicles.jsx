@@ -105,12 +105,14 @@ export default function Vehicles() {
             </div>
           )}
 
-          <button type="button" onClick={() => setCreating(true)} className="btn-accent w-full min-h-[56px]">
-            <Plus className="w-5 h-5" strokeWidth={2.5} /> Cadastrar veículo
-          </button>
-          <p className="text-xs text-ink-500 text-center">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <button type="button" onClick={() => setCreating(true)} className="btn-accent w-full sm:w-auto min-h-[44px] flex-shrink-0">
+              <Plus className="w-4 h-4" strokeWidth={2.5} /> Cadastrar veículo
+            </button>
+            <p className="text-xs text-ink-500 text-center sm:text-left">
             Carro financiado? Na aba Veículo do empréstimo (Recorrências → Empréstimos) você liga o veículo às parcelas.
-          </p>
+            </p>
+          </div>
         </div>
       )}
 
