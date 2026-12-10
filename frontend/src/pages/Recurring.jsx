@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from 'react';
-import { Repeat, Plus, Pause, Play, Trash2, Pencil, ArrowUpCircle, ArrowDownCircle, CreditCard as CardIcon, Landmark, CheckSquare, X, Check, Search, Calendar, ListChecks, Link2 } from 'lucide-react';
+import { Repeat, Plus, Pause, Play, Trash2, Pencil, ArrowUpCircle, ArrowDownCircle, CreditCard as CardIcon, Landmark, CheckSquare, X, Check, Search, Calendar, ListChecks, Link2, ChevronRight } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { recurringService, categoryService, cardService, loanService, transactionService, summarizeLoan } from '../services';
 import { formatCurrency, parseAmount } from '../utils/format';
@@ -654,25 +654,38 @@ export default function RecurringPage() {
 
   const tabConfig = TAB_CONFIG[activeTab];
   const TabIcon = tabConfig.icon;
+  const activeLoans = loans.filter((l) => l.isActive);
 
   return (
-    <div className="space-y-5 md:space-y-7">
-      {/* Header editorial: kicker pequeno + headline display tight */}
-      <header data-tour="page-header" className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 md:gap-4">
-        <div>
-          <p className="text-[10px] md:text-xs uppercase tracking-[0.18em] text-ink-500 font-bold">
-            Automação
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mt-1.5 leading-[1] tracking-display-tight flex items-center gap-3">
-            <span className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
-              <Repeat className="w-5 h-5 md:w-6 md:h-6 text-ink-950" strokeWidth={2.5} />
-            </span>
+    <div className="space-y-4 md:space-y-6">
+      {/* Cabeçalho no padrão das outras páginas (Veículos, Viagens): título,
+          descrição da aba e o botão de criar ao lado. */}
+      <header data-tour="page-header" className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] md:text-xs uppercase tracking-widest text-ink-500 font-semibold">Todo mês</p>
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight tracking-tight flex items-center gap-2 md:gap-3">
+            <Repeat className="w-7 h-7 md:w-10 md:h-10 flex-shrink-0 text-accent" strokeWidth={2.25} />
             <span>Contas fixas</span>
           </h1>
+          <p className="text-sm md:text-base text-ink-500 mt-1">{tabConfig.description}</p>
         </div>
+        <button
+          onClick={() => {
+            if (activeTab === 'loan') {
+              setLoanModalOpen(true);
+            } else {
+              setEditing(null);
+              open();
+            }
+          }}
+          className="btn-accent self-start sm:self-auto flex-shrink-0"
+        >
+          <Plus className="w-4 h-4" strokeWidth={2.75} />
+          <span>{tabConfig.cta}</span>
+        </button>
       </header>
 
-      {/* Sub-nav em pills (estilo Revolut) */}
+      {/* Abas — mesmo estilo de Veículos */}
       <nav className="flex gap-1 overflow-x-auto -mx-1 px-1 pb-1 scrollbar-hide">
         {[
           { id: 'recurring', label: 'Recorrências', icon: Repeat, count: counts.recurring },
@@ -703,73 +716,25 @@ export default function RecurringPage() {
         })}
       </nav>
 
-      {/* Hero band da aba ativa — storytelling dark / accent / surface */}
-      <section className={`rounded-3xl p-6 md:p-8 ${tabConfig.bannerBg} ${tabConfig.bannerText} overflow-hidden relative`}>
-        {/* Detalhe decorativo accent (sutil, marca da identidade verde-limão) */}
-        {activeTab === 'recurring' && (
-          <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-accent/15 blur-2xl pointer-events-none" />
-        )}
-        <div className="relative flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5">
-          <div className="flex items-start gap-4 min-w-0">
-            <div className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center flex-shrink-0 ${tabConfig.iconBg}`}>
-              <TabIcon className={`w-6 h-6 md:w-7 md:h-7 ${tabConfig.iconColor}`} strokeWidth={2.25} />
-            </div>
-            <div className="min-w-0">
-              <p className="font-display text-xl md:text-2xl font-bold leading-[1.1] tracking-display">
-                {tabConfig.title}
-              </p>
-              <p className="text-sm md:text-base mt-2 opacity-80 leading-relaxed max-w-xl">
-                {tabConfig.description}
-              </p>
-              {activeTab === 'recurring' && (recurringMonthlyIncome > 0 || automaticMonthlyOutflow > 0) && (
-                <div className="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-2">
-                  <div>
-                    <p className="text-[10px] uppercase tracking-widest opacity-60 font-bold">Receita mensal</p>
-                    <p className="font-display text-xl md:text-2xl font-bold tabular-nums text-accent">
-                      + {formatCurrency(recurringMonthlyIncome)}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-[10px] uppercase tracking-widest opacity-60 font-bold" title="Despesas recorrentes ativas">
-                      Despesa autom.
-                    </p>
-                    <p className="font-display text-xl md:text-2xl font-bold tabular-nums opacity-90">
-                      − {formatCurrency(automaticMonthlyOutflow)}
-                    </p>
-                  </div>
-                  {recurringMonthlyIncome > 0 && (
-                    <div>
-                      <p className="text-[10px] uppercase tracking-widest opacity-60 font-bold">Líquido mensal</p>
-                      <p
-                        className={`font-display text-xl md:text-2xl font-bold tabular-nums ${
-                          automaticNetMonthly >= 0 ? 'text-accent' : 'text-red-400'
-                        }`}
-                      >
-                        {automaticNetMonthly >= 0 ? '+' : '−'} {formatCurrency(Math.abs(automaticNetMonthly))}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <button
-            onClick={() => {
-              if (activeTab === 'loan') {
-                setLoanModalOpen(true);
-              } else {
-                setEditing(null);
-                open();
-              }
-            }}
-            className={`w-full sm:w-auto flex-shrink-0 self-stretch sm:self-end inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[48px] rounded-full font-bold text-sm transition-all duration-200 active:scale-[0.98] ${tabConfig.buttonClass}`}
-          >
-            <Plus className="w-4 h-4" strokeWidth={2.75} />
-            <span>{tabConfig.cta}</span>
-          </button>
-        </div>
-      </section>
+      {/* Resumo da aba em blocos compactos (3 colunas em qualquer tela) */}
+      {activeTab === 'recurring' && (recurringMonthlyIncome > 0 || automaticMonthlyOutflow > 0) && (
+        <SummaryStats items={[
+          { label: 'Receita/mês', value: `+ ${formatCurrency(recurringMonthlyIncome)}`, className: 'text-positive' },
+          { label: 'Despesa/mês', value: `− ${formatCurrency(automaticMonthlyOutflow)}` },
+          {
+            label: 'Líquido/mês',
+            value: `${automaticNetMonthly >= 0 ? '+' : '−'} ${formatCurrency(Math.abs(automaticNetMonthly))}`,
+            className: automaticNetMonthly >= 0 ? 'text-positive' : 'text-negative',
+          },
+        ]} />
+      )}
+      {activeTab === 'loan' && activeLoans.length > 0 && (
+        <SummaryStats items={[
+          { label: 'Vigentes', value: String(activeLoans.length) },
+          { label: 'Parcelas/mês', value: formatCurrency(activeLoans.reduce((s, l) => s + Number(l.installmentValue || 0), 0)) },
+          { label: 'Falta pagar', value: formatCurrency(activeLoans.reduce((s, l) => s + Number(l.unpaid || 0), 0)) },
+        ]} />
+      )}
 
       {/* Conteúdo da aba */}
       {activeTab === 'loan' ? (
@@ -803,8 +768,8 @@ export default function RecurringPage() {
       ) : (
         <>
           {/* Toolbar: seleção múltipla + busca */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex-1 relative">
+          <div className={`flex gap-2 sm:gap-3 ${selectionMode ? 'flex-col sm:flex-row sm:items-center' : 'items-center'}`}>
+            <div className="flex-1 min-w-0 relative">
               <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-ink-400 pointer-events-none" strokeWidth={2.25} />
               <input
                 type="text"
@@ -864,7 +829,7 @@ export default function RecurringPage() {
 
           {/* Chips de filtro — fora do modo seleção */}
           {!selectionMode && (
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex items-center gap-1.5 overflow-x-auto -mx-1 px-1 scrollbar-hide">
               {[
                 { id: null, label: 'Todos' },
                 ...(activeTab === 'recurring' ? [
@@ -879,7 +844,7 @@ export default function RecurringPage() {
                   <button
                     key={id ?? 'all'}
                     onClick={() => setChipFilter(id)}
-                    className={`px-3 py-1.5 min-h-[32px] rounded-full text-xs font-semibold transition-colors ${
+                    className={`px-3 py-1.5 min-h-[32px] rounded-full text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-colors ${
                       isActive
                         ? 'bg-ink-950 text-white'
                         : 'bg-surface-soft text-ink-700 hover:bg-ink-200'
@@ -902,8 +867,8 @@ export default function RecurringPage() {
             <>
               {activeItems.length > 0 && (
                 <div>
-                  <div className="flex items-baseline justify-between mb-3 md:mb-4">
-                    <h3 className="font-display text-xl md:text-2xl font-bold tracking-display">
+                  <div className="flex items-baseline justify-between mb-3">
+                    <h3 className="font-display text-base md:text-lg font-bold tracking-display">
                       Ativas
                     </h3>
                     <span className="badge-tag">{activeItems.length}</span>
@@ -927,8 +892,8 @@ export default function RecurringPage() {
 
               {pausedItems.length > 0 && (
                 <div>
-                  <div className="flex items-baseline justify-between mb-3 md:mb-4">
-                    <h3 className="font-display text-xl md:text-2xl font-bold text-ink-500 tracking-display">
+                  <div className="flex items-baseline justify-between mb-3">
+                    <h3 className="font-display text-base md:text-lg font-bold text-ink-500 tracking-display">
                       Pausadas
                     </h3>
                     <span className="badge-tag">{pausedItems.length}</span>
@@ -1204,27 +1169,15 @@ function BulkActionBar({ count, processing, onPause, onResume, onDelete }) {
 const TAB_CONFIG = {
   recurring: {
     icon: Repeat,
-    iconBg: 'bg-accent',
-    iconColor: 'text-ink-950',
-    bannerBg: 'bg-ink-950',
-    bannerText: 'text-white',
-    title: 'Recorrências mensais',
-    description: 'Contas que se repetem todo mês — aluguel, conta de luz, salário. Geradas automaticamente no dia que você definir.',
+    description: 'Aluguel, luz, salário, assinaturas — lançados sozinhos no dia que você definir.',
     cta: 'Nova recorrência',
-    buttonClass: 'bg-accent text-ink-950 hover:bg-accent-light',
     emptyTitle: 'Nenhuma recorrência',
     emptyDescription: 'Crie modelos para receitas e despesas que se repetem — salário, aluguel, etc.',
   },
   loan: {
     icon: Landmark,
-    iconBg: 'bg-white/15 backdrop-blur',
-    iconColor: 'text-white',
-    bannerBg: 'bg-gradient-to-br from-ink-900 via-ink-800 to-ink-950',
-    bannerText: 'text-white',
-    title: 'Empréstimos e financiamentos',
-    description: 'Compras parceladas em muitas vezes (36x, 60x, 120x...). Cria todas as parcelas de uma vez no calendário.',
+    description: 'Financiamentos e empréstimos de longo prazo (36x, 60x, 120x…), parcela a parcela.',
     cta: 'Novo empréstimo',
-    buttonClass: 'bg-accent text-ink-950 hover:bg-accent-light',
     emptyTitle: '',
     emptyDescription: '',
   },
@@ -1250,13 +1203,13 @@ function LoanTabContent({ loans, loading, onCreate, onOpen }) {
       ) : (
         [['Vigentes', active], ['Quitados', done]].map(([title, list]) => list.length > 0 && (
           <div key={title}>
-            <div className="flex items-baseline justify-between mb-3 md:mb-4">
-              <h3 className="font-display text-xl md:text-2xl font-bold tracking-display">
+            <div className="flex items-baseline justify-between mb-3">
+              <h3 className="font-display text-base md:text-lg font-bold tracking-display">
                 {title}
               </h3>
               <span className="badge-tag">{list.length}</span>
             </div>
-            <div className="space-y-3">
+            <div className="grid gap-3 lg:grid-cols-2">
               {list.map((loan) => <LoanCard key={loan.groupId} loan={loan} onOpen={() => onOpen(loan.groupId)} />)}
             </div>
           </div>
@@ -1271,76 +1224,77 @@ function LoanTabContent({ loans, loading, onCreate, onOpen }) {
 
 function LoanCard({ loan, onOpen }) {
   const monthsLeftYears = Math.round((loan.remainingCount / 12) * 10) / 10;
+  const outOfBudget = loan.inBudgetCount < loan.parcels.length;
   return (
-    <button type="button" onClick={onOpen} className="feature-card p-5 md:p-6 w-full text-left hover:shadow-soft-md transition-shadow">
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="min-w-0">
-          <p className="font-display text-base md:text-lg font-bold truncate">
-            {loan.description}
-          </p>
-          <p className="text-xs text-ink-500 mt-1">
+    <button type="button" onClick={onOpen} className="feature-card p-4 md:p-5 w-full text-left hover:shadow-soft-md transition-shadow group">
+      <div className="flex items-start gap-3">
+        <span className="w-10 h-10 rounded-xl bg-surface-soft flex items-center justify-center flex-shrink-0">
+          <Landmark className="w-5 h-5 text-ink-700" strokeWidth={2.25} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-base font-bold truncate">{loan.description}</p>
+          <div className="flex items-center gap-1.5 flex-wrap mt-1 text-xs">
             {loan.category?.name && (
-              <span className="font-semibold" style={{ color: loan.category.color || '#71717a' }}>
-                {loan.category.name}
-              </span>
+              <span className="font-semibold" style={{ color: loan.category.color || '#71717a' }}>{loan.category.name}</span>
             )}
             {loan.creditCard?.name && (
-              <>
-                {loan.category?.name && <span className="mx-1.5 text-ink-300">·</span>}
-                <span className="font-semibold" style={{ color: loan.creditCard.color || '#71717a' }}>
-                  {loan.creditCard.name}
-                </span>
-              </>
+              <span className="font-semibold" style={{ color: loan.creditCard.color || '#71717a' }}>· {loan.creditCard.name}</span>
             )}
-          </p>
+            {loan.meta?.share_code && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface-soft text-[10px] font-semibold text-ink-600">
+                <Link2 className="w-3 h-3" /> Compartilhado
+              </span>
+            )}
+            {outOfBudget && (
+              <span className="px-2 py-0.5 rounded-full bg-surface-soft text-[10px] font-semibold text-ink-600">
+                {loan.inBudgetCount === 0 ? 'Fora das despesas' : `${loan.inBudgetCount}/${loan.parcels.length} nas despesas`}
+              </span>
+            )}
+          </div>
         </div>
-        <span className="flex flex-col items-end gap-1.5 flex-shrink-0">
-          <span className="btn-pill-sm whitespace-nowrap">Detalhes</span>
-          {loan.meta?.share_code && (
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-ink-500">
-              <Link2 className="w-3 h-3" /> Compartilhado
-            </span>
-          )}
-          {loan.inBudgetCount < loan.parcels.length && (
-            <span className="text-[10px] font-bold uppercase tracking-wider text-ink-500 text-right">
-              {loan.inBudgetCount === 0 ? 'Fora das despesas' : `${loan.inBudgetCount}/${loan.parcels.length} nas despesas`}
-            </span>
-          )}
-        </span>
+        <ChevronRight className="w-5 h-5 text-ink-400 flex-shrink-0 mt-2.5 group-hover:text-ink-900 transition-colors" />
       </div>
 
-      <div className="grid grid-cols-3 gap-3 text-xs">
-        <div>
+      <div className="grid grid-cols-3 gap-2 mt-4 rounded-xl bg-surface-soft px-3 py-2.5 overflow-hidden">
+        <div className="min-w-0">
           <p className="text-ink-500 font-semibold uppercase tracking-wider text-[10px]">Parcela</p>
-          <p className="font-display text-base md:text-lg font-bold tabular-nums mt-0.5">
-            {formatCurrency(loan.installmentValue)}
-          </p>
+          <p className="text-[13px] sm:text-base font-bold tabular-nums whitespace-nowrap">{formatCurrency(loan.installmentValue)}</p>
         </div>
-        <div>
+        <div className="min-w-0">
           <p className="text-ink-500 font-semibold uppercase tracking-wider text-[10px]">Pagas</p>
-          <p className="font-display text-base md:text-lg font-bold tabular-nums mt-0.5">
+          <p className="text-[13px] sm:text-base font-bold tabular-nums">
             {loan.paidCount}<span className="text-ink-400 font-normal">/{loan.installmentTotal}</span>
           </p>
         </div>
-        <div>
+        <div className="min-w-0">
           <p className="text-ink-500 font-semibold uppercase tracking-wider text-[10px]">Restam</p>
-          <p className="font-display text-base md:text-lg font-bold tabular-nums mt-0.5">
-            {formatCurrency(loan.unpaid)}
-          </p>
+          <p className="text-[13px] sm:text-base font-bold tabular-nums whitespace-nowrap">{formatCurrency(loan.unpaid)}</p>
         </div>
       </div>
 
-      {/* Barra de progresso */}
-      <div className="mt-4 w-full h-1.5 bg-surface-soft rounded-full overflow-hidden">
-        <div
-          className="h-full bg-accent rounded-full transition-all duration-500"
-          style={{ width: `${loan.progressPercent}%` }}
-        />
+      <div className="mt-3 flex items-center gap-3">
+        <div className="flex-1 h-1.5 bg-surface-soft rounded-full overflow-hidden">
+          <div className="h-full bg-accent rounded-full transition-all duration-500" style={{ width: `${loan.progressPercent}%` }} />
+        </div>
+        <p className="text-[11px] text-ink-500 whitespace-nowrap">
+          {loan.progressPercent}% · {loan.remainingCount} parc. (~{monthsLeftYears} {monthsLeftYears < 2 ? 'ano' : 'anos'})
+        </p>
       </div>
-      <p className="text-[10px] text-ink-500 mt-1.5">
-        {loan.progressPercent}% concluído · ainda {loan.remainingCount} parcelas (~{monthsLeftYears} {monthsLeftYears < 2 ? 'ano' : 'anos'})
-      </p>
     </button>
+  );
+}
+
+/** Linha de 3 números do resumo da aba — mesma cara dos stats de Veículos. */
+function SummaryStats({ items }) {
+  return (
+    <div className="feature-card grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-hairline-light overflow-hidden">
+      {items.map(({ label, value, className = 'text-ink-900' }) => (
+        <div key={label} className="flex sm:block items-center justify-between gap-3 px-4 py-2.5 sm:px-5 sm:py-4 min-w-0">
+          <p className="text-[10px] uppercase tracking-wider text-ink-500 font-semibold">{label}</p>
+          <p className={`font-display text-base sm:text-xl md:text-2xl font-bold tabular-nums sm:mt-0.5 whitespace-nowrap ${className}`}>{value}</p>
+        </div>
+      ))}
+    </div>
   );
 }
 
