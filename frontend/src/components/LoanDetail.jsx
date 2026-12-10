@@ -111,7 +111,24 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
       ) : tab === 'expenses' ? (
         <LoanExpenses scope={{ groupId: loan.groupId }} paidParcels={paidParcels} compact />
       ) : tab === 'docs' ? (
-        <LoanReceipts scope={{ groupId: loan.groupId }} />
+        <>
+          <section className="rounded-2xl border border-hairline-light p-4">
+            <Switch
+              checked={!!meta.share_docs}
+              disabled={busy}
+              onChange={() => run(async () => {
+                await loanService.setShareDocs(loan.groupId, !meta.share_docs);
+                onMetaChange(loan.groupId, { ...meta, share_docs: !meta.share_docs });
+              })}
+              label="Compartilhar documentos"
+              description={meta.share_docs
+                ? 'Quem tem o link e quem acompanha veem estes documentos (inclusive os do veículo ligado) e podem enviar novos.'
+                : 'Só você vê. Ligue para quem tem o link e quem acompanha verem e enviarem documentos (ex.: comprovantes).'}
+            />
+            {error && <p className="text-sm text-negative font-medium mt-2">{error}</p>}
+          </section>
+          <LoanReceipts scope={{ groupId: loan.groupId }} />
+        </>
       ) : (<>
       <LoanStatement parcels={parcels} rate={rate} info={info} notes={meta.notes} onTogglePaid={togglePaid} />
       <p className="-mt-2 text-xs text-ink-500 text-center">
@@ -196,7 +213,8 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
           <p className="font-display font-bold">Compartilhar por link</p>
           <p className="text-sm text-ink-500 mt-0.5">
             Quem abrir o link vê as parcelas em aberto e pagas, a taxa e as observações — sem precisar de conta.
-            Categoria e cartão não aparecem.
+            {meta.share_docs ? ' Os documentos também aparecem, e a pessoa pode enviar novos.' : ' Para a pessoa ver e enviar documentos, ligue em Documentos.'}
+            {' '}Categoria e cartão não aparecem.
           </p>
         </div>
 

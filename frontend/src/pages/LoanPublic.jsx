@@ -4,11 +4,13 @@ import { Landmark, Loader2, FileWarning } from 'lucide-react';
 import { loanService } from '../services';
 import { parseLoanInfo } from '../utils/format';
 import LoanStatement from '../components/LoanStatement';
+import SharedLoanDocs from '../components/SharedLoanDocs';
 
 /**
  * Página pública /emprestimo/:code — extrato de um empréstimo compartilhado
- * por link, só leitura e sem login. O banco (resolve_loan_share) só devolve o
- * que pode aparecer: parcelas, taxa, resumo do financiamento e observações.
+ * por link, sem login. O banco (resolve_loan_share) só devolve o que pode
+ * aparecer: parcelas, taxa, resumo do financiamento e observações — e, se o
+ * dono ligou, os documentos (quem abre também pode enviar).
  */
 export default function LoanPublic() {
   const { code } = useParams();
@@ -64,6 +66,8 @@ export default function LoanPublic() {
           {data.description || 'Empréstimo'}
         </h1>
         <LoanStatement parcels={data.parcels} rate={rate} info={info} notes={data.notes} />
+        <SharedLoanDocs statement={data} code={code}
+          onUploaded={() => loanService.resolveShare(code).then(setData).catch(() => {})} />
       </main>
     </div>
   );

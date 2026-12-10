@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Landmark, Check, X, Loader2, LogOut } from 'lucide-react';
 import Modal from './Modal';
 import LoanStatement from './LoanStatement';
+import SharedLoanDocs from './SharedLoanDocs';
 import { loanService } from '../services';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency, parseLoanInfo } from '../utils/format';
@@ -135,6 +136,7 @@ export default function LoansSharedWithMe() {
             <div className="space-y-5">
               <p className="text-sm text-ink-500">Compartilhado por <b className="text-ink-900">{st.owner_name || 'outro usuário'}</b> · só leitura</p>
               <LoanStatement parcels={st.parcels} rate={rate} info={info} notes={st.notes} />
+              <SharedLoanDocs statement={st} groupId={open.installment_group_id} onUploaded={load} />
               {confirmLeave ? (
                 <div className="px-3 py-3 rounded-xl bg-surface-soft border border-hairline-light space-y-2">
                   <p className="text-sm text-ink-700">Você deixa de ver este empréstimo. Para voltar, precisa de um novo convite.</p>

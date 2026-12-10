@@ -707,7 +707,7 @@ export const loanService = {
     // migration_loans_share.sql a lista segue funcionando, só sem esses dados.
     const { data: metas, error: metaError } = await supabase
       .from('loan_meta')
-      .select('installment_group_id, notes, monthly_rate, share_code');
+      .select('installment_group_id, notes, monthly_rate, share_code, share_docs');
     if (metaError) console.warn('loan_meta indisponível:', metaError.message);
     const metaByGroup = new Map((metas || []).map((m) => [m.installment_group_id, m]));
     const metaIds = [...metaByGroup.keys()];
@@ -888,7 +888,7 @@ export const loanService = {
       .from('loan_meta')
       .upsert({ installment_group_id: groupId, notes, monthly_rate, updated_at: new Date().toISOString() },
         { onConflict: 'installment_group_id' })
-      .select('installment_group_id, notes, monthly_rate, share_code')
+      .select('installment_group_id, notes, monthly_rate, share_code, share_docs')
       .single();
     if (error) throw error;
     return data;
@@ -909,6 +909,48 @@ export const loanService = {
         { onConflict: 'installment_group_id' });
     if (error) throw error;
     return code;
+  },
+
+  /** Liga/desliga: quem tem o link e quem acompanha veem e enviam documentos. */
+  async setShareDocs(groupId, on) {
+    const { error } = await supabase
+      .from('loan_meta')
+      .upsert({ installment_group_id: groupId, share_docs: on, updated_at: new Date().toISOString() },
+        { onConflict: 'installment_group_id' });
+    if (error) throw error;
+  },
+
+  /**
+   * Documentos que vieram no extrato compartilhado (link ou @nick), com `url`
+   * assinada (1h) — o Storage libera pela policy loan_doc_visible.
+   */
+  async sharedDocUrls(documents) {
+    if (!documents?.length) return [];
+    const { data, error } = await supabase.storage
+      .from(LOAN_RECEIPTS_BUCKET)
+      .createSignedUrls(documents.map((d) => d.path), 60 * 60);
+    if (error) throw error;
+    const urlByPath = Object.fromEntries(data.map((u) => [u.path, u.signedUrl]));
+    return documents.map((d) => ({ ...d, url: urlByPath[d.path] || null }));
+  },
+
+  /**
+   * Envio por quem não é o dono: `code` (link, sem login) ou `groupId` (quem
+   * acompanha). Sobe na pasta compartilhada e registra pela RPC loan_doc_add.
+   */
+  async uploadSharedDoc({ code = null, groupId = null }, file, senderName = '') {
+    const ext = RECEIPT_EXT[file.type];
+    if (!ext) throw new Error('Envie uma imagem (JPG, PNG ou WEBP) ou um PDF.');
+    if (file.size > RECEIPT_MAX_BYTES) throw new Error('Arquivo muito grande — o limite é 5 MB.');
+    const path = code ? `link/${code}/${crypto.randomUUID()}.${ext}` : `member/${groupId}/${crypto.randomUUID()}.${ext}`;
+    const { error: upErr } = await supabase.storage
+      .from(LOAN_RECEIPTS_BUCKET)
+      .upload(path, file, { contentType: file.type });
+    if (upErr) throw new Error(/row-level security/i.test(upErr.message) ? 'O envio de documentos está desligado.' : upErr.message);
+    const { error } = await supabase.rpc('loan_doc_add', {
+      p_code: code, p_group: code ? null : groupId, p_path: path, p_name: file.name, p_mime: file.type, p_sender: senderName || null,
+    });
+    if (error) throw error;
   },
 
   async stopSharing(groupId) {

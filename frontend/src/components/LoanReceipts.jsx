@@ -94,7 +94,10 @@ export default function LoanReceipts({ scope }) {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold truncate">{r.file_name}</p>
-                  <p className="text-xs text-ink-500 truncate">{formatDate(new Date(r.created_at), 'long')}</p>
+                  <p className="text-xs text-ink-500 truncate">
+                    {[r.via && `Enviado ${r.sender_name ? `por ${r.sender_name} ` : ''}${r.via === 'link' ? 'pelo link' : '(acompanha)'}`,
+                      formatDate(new Date(r.created_at), 'long')].filter(Boolean).join(' · ')}
+                  </p>
                 </div>
               </a>
 
