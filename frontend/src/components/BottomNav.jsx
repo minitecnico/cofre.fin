@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import {
   Home, ArrowDownCircle, ArrowUpCircle, CreditCard,
-  MoreHorizontal, Repeat, Sparkles, HandCoins, Tag, Settings, X, Car, ShieldCheck, ClipboardList, Plane,
+  MoreHorizontal, Repeat, Sparkles, HandCoins, Tag, Settings, X, Car, ShieldCheck, Plane,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { motion, useReducedMotion } from 'motion/react';
@@ -24,7 +24,6 @@ const secondary = [
   { to: '/viagens', label: 'Viagens', icon: Plane },
   { to: '/categories', label: 'Categorias', icon: Tag },
   { to: '/fipe', label: 'Tabela FIPE', icon: Car },
-  { to: '/cotacao', label: 'Cotação', icon: ClipboardList },
   { to: '/settings', label: 'Ajustes', icon: Settings },
 ];
 
