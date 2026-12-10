@@ -199,6 +199,8 @@ Cada parcela é uma **transação independente** em `transactions`, datada no m�
 
 Empréstimo = parcelamento com `installment_total >= 36` (`loanService`). `loan_meta` (`migration_loans_share.sql`, chave `installment_group_id`) guarda observações, taxa informada à mão (% a.m.; senão vale a gravada pelo LoanForm em `[Financiamento]` na 1ª parcela) e `share_code` → `/emprestimo/:code` → `resolve_loan_share` (anon; parcelas, taxa, resumo do financiamento e observações — sem categoria, cartão nem ids). Convite pelo @nick como nas Viagens (`invite_to_loan`, `respond_loan_invite`, `loan_members`/`loan_invites`): quem aceita acompanha só leitura em Empréstimos via `list_loans_shared_with_me` — o extrato sai de `loan_statement()` (interna), nunca de select em `transactions` do dono.
 
+Comprovantes do empréstimo (`migration_loan_receipts.sql`, `LoanReceipts.jsx`, métodos `*Receipt*` do `loanService`): tabela `loan_receipts` (chave `installment_group_id`) + bucket privado `loan-receipts` (`{user_id}/{group_id}/{uuid}.{ext}`). Só o dono vê, sem link público nem acompanhantes. Excluir o empréstimo apaga os comprovantes.
+
 ### Viagens (caderno de gastos à parte)
 
 `migration_trips.sql` + `migration_trips_shared.sql`. **Exceção deliberada à regra do saldo** (decisão do usuário, 2026-11-05): gastos de viagem ficam em `trip_expenses`, **não** em `transactions` — não entram nas despesas do mês nem no saldo; o propósito é saber quanto a viagem custou. Categorias fixas (`TRIP_CATEGORIES`, check no banco) porque cada viajante tem as próprias categorias. `card_label` é só a anotação do cartão usado.

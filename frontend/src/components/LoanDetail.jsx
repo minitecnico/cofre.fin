@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link2, Copy, Check, ExternalLink, MessageCircle, RefreshCw, Loader2, Pencil, Users, UserPlus, Clock, X, Trash2 } from 'lucide-react';
 import LoanStatement from './LoanStatement';
+import LoanReceipts from './LoanReceipts';
 import Switch from './Switch';
 import { loanService, loanShareUrl } from '../services';
 import { parseAmount, parseLoanInfo } from '../utils/format';
@@ -165,6 +166,8 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
         )}
       </section>
 
+      <LoanReceipts groupId={loan.groupId} />
+
       <LoanPeople groupId={loan.groupId} />
 
       {/* Compartilhar */}
@@ -233,7 +236,7 @@ export default function LoanDetail({ loan, onMetaChange, onReload, onSetPaid, on
       {confirm === 'delete' ? (
         <div className="px-3 py-3 rounded-xl bg-red-50 border border-negative/30 space-y-2">
           <p className="text-sm text-ink-700">
-            Excluir o empréstimo e todas as {parcels.length} parcelas (também as que estão nas despesas)?
+            Excluir o empréstimo, todas as {parcels.length} parcelas (também as que estão nas despesas) e os comprovantes?
             O link e os convites param de funcionar. Não dá pra desfazer.
           </p>
           <div className="grid grid-cols-2 gap-2">

@@ -1,6 +1,6 @@
 import { supabase } from './supabase';
 import { randomLinkCode } from '../utils/randomCode';
-import { PUBLIC_APP_URL } from '../constants';
+import { PUBLIC_APP_URL, RECEIPT_EXT, RECEIPT_MAX_BYTES } from '../constants';
 
 /**
  * TransactionService — wrapper sobre o cliente Supabase.
@@ -615,6 +615,8 @@ export function summarizeLoan(g) {
   };
 }
 
+const LOAN_RECEIPTS_BUCKET = 'loan-receipts';
+
 export const loanService = {
   /**
    * Lista os empréstimos (vigentes e quitados — `isActive` diferencia).
@@ -764,8 +766,10 @@ export const loanService = {
     if (error) throw error;
   },
 
-  /** Exclui o empréstimo inteiro: parcelas (das duas tabelas), meta, convites e link. */
+  /** Exclui o empréstimo inteiro: parcelas (das duas tabelas), meta, convites, link e comprovantes. */
   async remove(groupId) {
+    const receipts = await loanService.listReceipts(groupId, { signed: false });
+    for (const r of receipts) await loanService.removeReceipt(r);
     const results = await Promise.all([
       supabase.from('transactions').delete().eq('installment_group_id', groupId),
       supabase.from('loan_parcels').delete().eq('installment_group_id', groupId),
@@ -832,6 +836,60 @@ export const loanService = {
 
   async stopSharing(groupId) {
     const { error } = await supabase.from('loan_meta').update({ share_code: null }).eq('installment_group_id', groupId);
+    if (error) throw error;
+  },
+
+  // ── Comprovantes (migration_loan_receipts.sql) — só o dono ─────────────
+
+  /** Comprovantes do empréstimo (mais recentes primeiro), com `url` assinada válida por 1h. */
+  async listReceipts(groupId, { signed = true } = {}) {
+    const { data, error } = await supabase
+      .from('loan_receipts')
+      .select('*')
+      .eq('installment_group_id', groupId)
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+    if (!data.length || !signed) return data;
+
+    const { data: urls, error: signErr } = await supabase.storage
+      .from(LOAN_RECEIPTS_BUCKET)
+      .createSignedUrls(data.map((r) => r.file_path), 60 * 60);
+    if (signErr) throw signErr;
+    const urlByPath = Object.fromEntries(urls.map((u) => [u.path, u.signedUrl]));
+    return data.map((r) => ({ ...r, url: urlByPath[r.file_path] || null }));
+  },
+
+  /** Sobe o arquivo e registra. A 1ª pasta do path é o user_id — é o que a policy do Storage confere. */
+  async uploadReceipt(groupId, file) {
+    const ext = RECEIPT_EXT[file.type];
+    if (!ext) throw new Error('Envie uma imagem (JPG, PNG ou WEBP) ou um PDF.');
+    if (file.size > RECEIPT_MAX_BYTES) throw new Error('Arquivo muito grande — o limite é 5 MB.');
+
+    const userId = await currentUserId();
+    const path = `${userId}/${groupId}/${crypto.randomUUID()}.${ext}`;
+    const { error: upErr } = await supabase.storage
+      .from(LOAN_RECEIPTS_BUCKET)
+      .upload(path, file, { contentType: file.type });
+    if (upErr) throw upErr;
+
+    const { error } = await supabase.from('loan_receipts').insert({
+      user_id: userId,
+      installment_group_id: groupId,
+      file_path: path,
+      file_name: file.name,
+      mime_type: file.type,
+    });
+    if (error) {
+      // Sem a linha o arquivo fica inalcançável pelo app — não deixa lixo no bucket.
+      await supabase.storage.from(LOAN_RECEIPTS_BUCKET).remove([path]);
+      throw error;
+    }
+  },
+
+  async removeReceipt(receipt) {
+    const { error: rmErr } = await supabase.storage.from(LOAN_RECEIPTS_BUCKET).remove([receipt.file_path]);
+    if (rmErr) throw rmErr;
+    const { error } = await supabase.from('loan_receipts').delete().eq('id', receipt.id);
     if (error) throw error;
   },
 
