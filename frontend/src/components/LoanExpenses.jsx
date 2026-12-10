@@ -14,8 +14,9 @@ const EMPTY = { description: '', amount: '', date: '', category: 'manutencao', n
  * @param {{ groupId?: string, vehicleId?: string }} scope - empréstimo e/ou veículo (a lista é a união)
  * @param {number|null} paidParcels - no empréstimo: soma das parcelas pagas (card "Custo até agora")
  * @param {Function} [onChange] - avisa a página quando a lista muda (gráficos do veículo)
+ * @param {boolean} [compact] - dentro de modal estreito: formulário em 2 colunas (o breakpoint é da tela, não do modal)
  */
-export default function LoanExpenses({ scope, paidParcels = null, onChange }) {
+export default function LoanExpenses({ scope, paidParcels = null, onChange, compact = false }) {
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -47,6 +48,7 @@ export default function LoanExpenses({ scope, paidParcels = null, onChange }) {
     return (
       <ExpenseForm
         scope={scope}
+        compact={compact}
         expense={editing === 'new' ? null : editing}
         onDone={async () => { setEditing(null); await load(); }}
         onCancel={() => setEditing(null)}
@@ -130,7 +132,7 @@ export default function LoanExpenses({ scope, paidParcels = null, onChange }) {
 }
 
 /** Criar/editar uma despesa adicional (excluir fica aqui dentro, com confirmação). */
-function ExpenseForm({ scope, expense, onDone, onCancel }) {
+export function ExpenseForm({ scope, expense, onDone, onCancel, title = null, compact = false }) {
   const [form, setForm] = useState(() => (expense
     ? {
       description: expense.description, amount: toAmountInput(expense.amount), date: expense.date, category: expense.category,
@@ -187,7 +189,7 @@ function ExpenseForm({ scope, expense, onDone, onCancel }) {
 
   return (
     <form onSubmit={submit} className="space-y-4 animate-fade-in">
-      <p className="font-display font-bold">{expense ? 'Editar despesa' : 'Nova despesa adicional'}</p>
+      <p className="font-display font-bold">{title || (expense ? 'Editar despesa' : 'Nova despesa')}</p>
 
       <div>
         <label className="label">Descrição</label>
@@ -214,7 +216,7 @@ function ExpenseForm({ scope, expense, onDone, onCancel }) {
         </div>
       </div>
 
-      <div className={`grid grid-cols-2 gap-3 ${form.category === 'combustivel' ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
+      <div className={`grid grid-cols-2 gap-3 ${compact ? '' : form.category === 'combustivel' ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
         <div className="min-w-0">
           <label className="label">Valor</label>
           <input className="input-field font-mono text-right" type="text" inputMode="decimal" value={form.amount}
@@ -241,7 +243,7 @@ function ExpenseForm({ scope, expense, onDone, onCancel }) {
         Km em cada lançamento → custo por km. No abastecimento, com os litros → consumo médio.
       </p>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
+      <div className={`grid grid-cols-1 gap-3 items-start ${compact ? '' : 'sm:grid-cols-2'}`}>
         <div className="min-w-0">
           <label className="label">Observações <span className="text-ink-400 font-normal normal-case">(opcional)</span></label>
           <textarea className="input-field resize-y" rows={2} maxLength={2000} value={form.notes} onChange={set('notes')}
