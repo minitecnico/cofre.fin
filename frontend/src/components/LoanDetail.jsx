@@ -8,6 +8,8 @@ import Switch from './Switch';
 import { loanService, loanShareUrl } from '../services';
 import { parseAmount, parseLoanInfo } from '../utils/format';
 import AppIcon from './AppIcon';
+import Avatar from './Avatar';
+import { useAvatars } from '../hooks/useAvatars';
 
 const SECONDARY_BTN = 'inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-full border border-ink-300 bg-white text-ink-900 font-bold text-sm whitespace-nowrap shadow-soft hover:bg-ink-50 transition-colors';
 
@@ -308,6 +310,7 @@ function LoanPeople({ groupId }) {
   const [error, setError] = useState(null);
   const [sent, setSent] = useState(false);
   const [confirmKey, setConfirmKey] = useState(null);
+  const avatarOf = useAvatars((people?.members || []).map((m) => m.user_id));
 
   const reload = () => loanService.people(groupId).then(setPeople).catch(() => setPeople({ members: [], invites: [] }));
   useEffect(() => { reload(); }, [groupId]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -365,9 +368,7 @@ function LoanPeople({ groupId }) {
         <ul className="space-y-1.5">
           {people.members.map((m) => (
             <li key={m.user_id} className="flex items-center gap-3 px-3 py-2 bg-ink-50 rounded-xl">
-              <div className="w-8 h-8 rounded-full bg-gradient-dark text-white text-xs font-bold flex items-center justify-center flex-shrink-0 uppercase">
-                {(m.display_name || '?').slice(0, 1)}
-              </div>
+              <Avatar seed={avatarOf(m.user_id)} size={32} />
               <p className="text-sm font-bold truncate flex-1">{m.display_name || 'Usuário'}</p>
               {removeButton(`m:${m.user_id}`, 'Remover', () => run(() => loanService.removeMember(groupId, m.user_id)))}
             </li>

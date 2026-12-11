@@ -8,6 +8,7 @@ import Select from './Select';
 import { CardSelect } from './CardTag';
 import { MAX_INSTALLMENTS } from '../constants';
 import { debtorCode, sameNameDebtors } from '../utils/charges';
+import Avatar from './Avatar';
 
 /**
  * Form rápido de Cobrança — usado pelo botão "+" (FAB), lado a lado com a
@@ -185,11 +186,7 @@ export default function CobrancaQuickForm({ onSaved, onCancel }) {
   );
 }
 
-/** Avatar com a inicial do nome (opções do seletor de pessoa). */
+/** Avatar da pessoa (opções do seletor) — devedor não é usuário: semente = nome. */
 function Initial({ name }) {
-  return (
-    <span className="w-6 h-6 rounded-full bg-ink-100 text-ink-700 text-[11px] font-bold flex items-center justify-center flex-shrink-0">
-      {String(name || '?').trim().charAt(0).toUpperCase()}
-    </span>
-  );
+  return <Avatar seed={String(name || '?').trim().toLowerCase()} size={24} />;
 }

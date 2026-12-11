@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Mail, User as UserIcon, CheckCircle2, X } from 'lucide-react';
+import { Mail, User as UserIcon, CheckCircle2, X, Shuffle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTour } from '../context/TourContext';
@@ -7,6 +7,8 @@ import ChangePasswordModal from '../components/ChangePasswordModal';
 import GoogleIcon from '../components/GoogleIcon';
 import FeedbackModal from '../components/FeedbackModal';
 import AppIcon from '../components/AppIcon';
+import Avatar from '../components/Avatar';
+import { useAvatars, shuffleMyAvatar } from '../hooks/useAvatars';
 
 /**
  * Página de Ajustes — versão minimalista.
@@ -18,6 +20,19 @@ export default function Settings() {
   const [changePasswordOpen, setChangePasswordOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [toast, setToast] = useState(null); // { text } | null
+  const [shuffling, setShuffling] = useState(false);
+  const avatarOf = useAvatars([user?.id]);
+
+  async function handleShuffleAvatar() {
+    setShuffling(true);
+    try {
+      await shuffleMyAvatar(user.id);
+    } catch {
+      setToast({ text: 'Não deu pra salvar o avatar. Tente de novo.' });
+    } finally {
+      setShuffling(false);
+    }
+  }
   const [identities, setIdentities] = useState(null); // null = carregando
   const [linkBusy, setLinkBusy] = useState(false);
 
@@ -90,12 +105,18 @@ export default function Settings() {
         <h3 className="font-display text-lg md:text-xl font-bold mb-4 tracking-tight">Sua conta</h3>
 
         <div className="flex items-center gap-4 mb-5">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-accent flex items-center justify-center font-display text-2xl font-bold text-ink-900 shadow-soft">
-            {user?.name?.[0]?.toUpperCase() || '?'}
-          </div>
+          <Avatar seed={avatarOf(user?.id)} size={64} className="shadow-soft" />
           <div className="min-w-0 flex-1">
             <p className="font-display text-lg font-bold text-ink-900 truncate">{user?.name}</p>
             <p className="text-sm text-ink-500 truncate">{user?.email}</p>
+            <button
+              type="button"
+              onClick={handleShuffleAvatar}
+              disabled={shuffling}
+              className="mt-2 inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-full bg-ink-100 text-ink-800 text-xs font-bold hover:bg-ink-200 transition-colors disabled:opacity-60"
+            >
+              <Shuffle className="w-3.5 h-3.5" /> Sortear outro avatar
+            </button>
           </div>
         </div>
 
@@ -271,6 +292,10 @@ export default function Settings() {
       {/* Sobre — bem discreto no rodapé */}
       <p className="text-center text-[10px] uppercase tracking-widest text-ink-400 pt-4">
         Cofre · controle financeiro pessoal
+      </p>
+      {/* Crédito exigido pela licença CC BY 4.0 dos avatares. */}
+      <p className="text-center text-[10px] text-ink-400 !mt-1">
+        Avatares: <a href="https://www.dicebear.com/styles/personas/" target="_blank" rel="noreferrer" className="underline">Personas</a> por Draftbit (CC BY 4.0), via DiceBear · Ícones: Fluent Emoji (MIT)
       </p>
 
       {/* Modal de alterar senha */}

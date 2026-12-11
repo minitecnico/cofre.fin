@@ -4,6 +4,8 @@ import { Wallet, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AlertCenter from './AlertCenter';
 import AppIcon from './AppIcon';
+import Avatar from './Avatar';
+import { useAvatars } from '../hooks/useAvatars';
 
 // Itens diretos e grupos com menu (11 páginas não cabem numa linha só).
 const NAV = [
@@ -45,6 +47,7 @@ export default function TopNav() {
   const { user, logout, isAdmin } = useAuth();
   const { pathname } = useLocation();
   const [open, setOpen] = useState(null); // label do menu aberto
+  const avatarOf = useAvatars([user?.id]);
   const barRef = useRef(null);
 
   // Fecha ao trocar de página, clicar fora ou apertar Esc.
@@ -120,9 +123,7 @@ export default function TopNav() {
               className="h-10 pl-1 pr-2 rounded-full flex items-center gap-1.5 hover:bg-white/10 transition-colors"
               title={user?.email}
             >
-              <span className="w-8 h-8 bg-gradient-accent text-ink-900 rounded-full flex items-center justify-center font-bold text-sm shadow-soft-md">
-                {user?.name?.[0]?.toUpperCase()}
-              </span>
+              <Avatar seed={avatarOf(user?.id)} size={32} className="shadow-soft-md" />
               <ChevronDown className={`w-3.5 h-3.5 text-ink-300 transition-transform ${open === 'conta' ? 'rotate-180' : ''}`} />
             </button>
             {open === 'conta' && (

@@ -23,6 +23,7 @@ import { buildPixPayload, pixQrCodeDataUrl } from '../services/pix';
 import { pixLinkService } from '../services/cobrancas';
 import { buildReminderText, waLink, generateChargesPdf, downloadPdf, shareReportFile } from '../services/cobrancasReport';
 import AppIcon from '../components/AppIcon';
+import Avatar from '../components/Avatar';
 
 /**
  * Página de Cobranças — a "carteira do credor".
@@ -1628,9 +1629,7 @@ function ShareStatementModal({ debtor, charges, getLink, onClose }) {
       <div className="space-y-5">
         {/* Quem recebe */}
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-full bg-gradient-dark text-white font-display font-bold text-lg flex items-center justify-center flex-shrink-0">
-            {debtor?.name?.trim().charAt(0).toUpperCase()}
-          </div>
+          <Avatar seed={String(debtor?.name || '?').trim().toLowerCase()} size={44} />
           <div className="min-w-0">
             <p className="font-display font-bold text-base text-ink-900 truncate">{debtor?.name}</p>
             <p className="text-xs text-ink-500 leading-snug">

@@ -5,6 +5,8 @@ import { Search, X, RefreshCw, Loader2, CheckCircle2, Clock, MinusCircle, AlertT
 import { useAuth } from '../context/AuthContext';
 import { adminService } from '../services/admin';
 import AppIcon from '../components/AppIcon';
+import Avatar from '../components/Avatar';
+import { useAvatars } from '../hooks/useAvatars';
 
 /**
  * Central do administrador (/admin) — uso do app, usuários, páginas, logs e
@@ -232,6 +234,7 @@ const LINK_KINDS = [
 function UsersTab() {
   const { data, error, reload } = useLoad(adminService.users);
   const [q, setQ] = useState('');
+  const avatarOf = useAvatars((data || []).map((u) => u.id));
   const list = useMemo(() => {
     const term = q.trim().toLowerCase();
     if (!data || !term) return data || [];
@@ -254,7 +257,7 @@ function UsersTab() {
 
       <div className="bg-white rounded-2xl border border-hairline-light shadow-soft overflow-hidden divide-y divide-ink-100">
         {list.length === 0 && <p className="p-6 text-sm text-ink-500 text-center">Ninguém encontrado.</p>}
-        {list.map((u) => <UserRow key={u.id} u={u} />)}
+        {list.map((u) => <UserRow key={u.id} u={u} avatarSeed={avatarOf(u.id)} />)}
       </div>
     </div>
   );
@@ -562,7 +565,7 @@ function BarTip({ active, payload, label, unit }) {
   );
 }
 
-function UserRow({ u }) {
+function UserRow({ u, avatarSeed }) {
   const st = userStatus(u.last_seen_at);
   const StIcon = st.icon;
   // Só o que a pessoa usa — zero em tudo vira "Sem uso registrado".
@@ -577,9 +580,7 @@ function UserRow({ u }) {
   return (
     <div className="p-3 md:p-4 flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
       <div className="flex items-center gap-3 min-w-0 md:w-80 md:flex-shrink-0">
-        <span className="w-10 h-10 rounded-full bg-ink-100 text-ink-700 font-bold flex items-center justify-center flex-shrink-0">
-          {(u.name || u.email || '?').trim().charAt(0).toUpperCase()}
-        </span>
+        <Avatar seed={avatarSeed} size={40} />
         <span className="min-w-0">
           <span className="flex items-center gap-1.5">
             <span className="block text-sm font-bold text-ink-900 truncate">{u.name}</span>

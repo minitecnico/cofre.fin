@@ -10,6 +10,8 @@
     "icons": "node scripts/build-app-icons.mjs"
   },
   "dependencies": {
+    "@dicebear/core": "^9.4.3",
+    "@dicebear/personas": "^9.4.3",
     "@edusites/bancos-brasil": "^1.2.0",
     "@supabase/supabase-js": "^2.45.0",
     "dinero.js": "^2.0.2",

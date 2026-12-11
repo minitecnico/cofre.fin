@@ -97,6 +97,7 @@ frontend/
     │   ├── BatchTransactionForm.jsx # lançamento em massa
     │   ├── AlertCenter.jsx         # sino de alertas
     │   ├── AppIcon.jsx             # ícone ilustrado de tema (docs/estilo-icones-ideias.md)
+    │   ├── Avatar.jsx              # avatar da pessoa (DiceBear Personas, gerado offline pela semente)
     │   ├── appIconArt.js           # GERADO por scripts/build-app-icons.mjs (npm run icons)
     │   ├── ChangePasswordModal.jsx
     │   ├── GoalsList.jsx
@@ -344,6 +345,10 @@ Borda: `border` (1px) em `hairline-light`/`ink-200`; selecionado = `border-ink-9
 Todo ícone que representa um **tema** (página, seção, aba, item de navegação, card, estado vazio) usa `<AppIcon name="…" />` (`components/AppIcon.jsx`), no estilo de `docs/estilo-icones-ideias.md`: squircle com gradiente + objeto central + sombra suave, sem texto. Ícones de **ação/status** (fechar, setas, +, lixeira, check, alertas) continuam `lucide-react`. Cores escolhidas pelo usuário (cartão, meta) e o logo ficam como estão.
 
 Os objetos vêm do Fluent Emoji Flat (Microsoft, MIT; devDependency `@iconify-json/fluent-emoji-flat`). `scripts/build-app-icons.mjs` copia só os usados para `components/appIconArt.js` (gerado, não editar). Ícone novo: acrescente no mapa `ICONS` do script (nome → emoji + duas cores de fundo, com contraste alto e sem "$" ou letras no emoji) e rode `npm run icons`.
+
+### Avatares
+
+Pessoa = `<Avatar seed={…} />` (`components/Avatar.jsx`, DiceBear **Personas**, CC BY 4.0 — crédito no rodapé de Ajustes; desenhado no aparelho, sem rede). Usuário do app: semente via `useAvatars(userIds)` (`hooks/useAvatars.js`, cache compartilhado) — padrão é o próprio `user_id`; "Sortear outro avatar" em Ajustes grava semente nova em `avatars` (`migration_avatars.sql`), e `get_avatars(ids)` mostra a escolha pros outros (viajantes, participantes, quem acompanha, admin). Devedor de cobrança não é usuário: semente = nome em minúsculas. Não voltar pra "inicial do nome em círculo".
 
 ### Animações
 

@@ -4,6 +4,8 @@ import { goalService } from '../services/goals';
 import { buildPixPayload, pixQrCodeDataUrl } from '../services/pix';
 import { formatCurrency } from '../utils/format';
 import GoalContributionList from './GoalContributionList';
+import Avatar from './Avatar';
+import { useAvatars } from '../hooks/useAvatars';
 
 /**
  * Detalhes de uma meta coletiva: conta PIX onde todos depositam, participantes
@@ -15,6 +17,7 @@ import GoalContributionList from './GoalContributionList';
 export default function SharedGoalDetails({ goal, isOwner, currentUserId, refreshKey, onLeft }) {
   const [details, setDetails] = useState(null);
   const [error, setError] = useState(null);
+  const avatarOf = useAvatars((details?.members || []).map((m) => m.user_id));
 
   useEffect(() => {
     let alive = true;
@@ -65,9 +68,7 @@ export default function SharedGoalDetails({ goal, isOwner, currentUserId, refres
         <ul className="space-y-1.5">
           {details.members.map((m) => (
             <li key={m.user_id} className="flex items-center gap-3 px-3 py-2.5 bg-ink-50 rounded-xl">
-              <div className="w-8 h-8 rounded-full bg-gradient-dark text-white text-xs font-bold flex items-center justify-center flex-shrink-0 uppercase">
-                {(m.display_name || '?').slice(0, 1)}
-              </div>
+              <Avatar seed={avatarOf(m.user_id)} size={32} />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold truncate flex items-center gap-1.5">
                   {m.display_name || 'Participante'}
