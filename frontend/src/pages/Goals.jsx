@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Target, StickyNote, Sparkles } from 'lucide-react';
 import GoalsList from '../components/GoalsList';
 import NotesEditor from '../components/NotesEditor';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Página Objetivos — hub com 2 abas:
@@ -14,8 +14,8 @@ export default function GoalsPage() {
   const [activeTab, setActiveTab] = useState('goals');
 
   const tabs = [
-    { id: 'goals', label: 'Metas', shortLabel: 'Metas', icon: Target },
-    { id: 'notes', label: 'Notas', shortLabel: 'Notas', icon: StickyNote },
+    { id: 'goals', label: 'Metas', shortLabel: 'Metas', art: 'goals' },
+    { id: 'notes', label: 'Notas', shortLabel: 'Notas', art: 'notes' },
   ];
 
   return (
@@ -26,7 +26,7 @@ export default function GoalsPage() {
           Crescimento
         </p>
         <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight tracking-tight flex items-center gap-2 md:gap-3">
-          <Sparkles className="w-7 h-7 md:w-10 md:h-10 flex-shrink-0 text-accent" strokeWidth={2.25} fill="currentColor" />
+          <AppIcon name="goals" size={40} className="w-8 h-8 md:w-11 md:h-11" />
           <span>Objetivos</span>
         </h1>
         <p className="text-sm md:text-base text-ink-500 mt-1">
@@ -36,7 +36,7 @@ export default function GoalsPage() {
 
       {/* Tabs */}
       <div className="card-flat p-1.5 flex gap-1">
-        {tabs.map(({ id, label, shortLabel, icon: Icon }) => {
+        {tabs.map(({ id, label, shortLabel, art }) => {
           const active = activeTab === id;
           return (
             <button
@@ -48,7 +48,7 @@ export default function GoalsPage() {
                   : 'bg-transparent text-ink-600 hover:bg-ink-100'
               }`}
             >
-              <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.25} />
+              <AppIcon name={art} size={20} />
               <span className="truncate hidden sm:inline">{label}</span>
               <span className="truncate sm:hidden">{shortLabel}</span>
             </button>

@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Plus, ArrowLeftRight, HandCoins, Car } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { useDisclosure } from '../hooks/useDisclosure';
 import Modal from './Modal';
 import TransactionForm from './TransactionForm';
 import BatchTransactionForm from './BatchTransactionForm';
 import CobrancaQuickForm from './CobrancaQuickForm';
 import VehicleQuickExpense from './VehicleQuickExpense';
+import AppIcon from './AppIcon';
 
 const MOBILE_FAB_TOP_KEY = 'cofre:mobile-fab-top';
 const MOBILE_FAB_SIZE = 56;
@@ -171,7 +172,7 @@ export default function FloatingAddButton({ onAdded }) {
                 kind === 'transacao' ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-700'
               }`}
             >
-              <ArrowLeftRight className="w-4 h-4" /> Transação
+              <AppIcon name="transaction" size={20} /> Transação
             </button>
             <button
               type="button"
@@ -180,7 +181,7 @@ export default function FloatingAddButton({ onAdded }) {
                 kind === 'cobranca' ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-700'
               }`}
             >
-              <HandCoins className="w-4 h-4" /> Cobrança
+              <AppIcon name="cobranca" size={20} /> Cobrança
             </button>
             <button
               type="button"
@@ -189,7 +190,7 @@ export default function FloatingAddButton({ onAdded }) {
                 kind === 'veiculo' ? 'bg-white text-ink-900 shadow-soft' : 'text-ink-500 hover:text-ink-700'
               }`}
             >
-              <Car className="w-4 h-4" /> Veículo
+              <AppIcon name="vehicles" size={20} /> Veículo
             </button>
           </div>
         )}

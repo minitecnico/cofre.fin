@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { ArrowUpCircle, ArrowDownCircle, Plus, Search, X, Filter, Check } from 'lucide-react';
+import { Plus, Search, X, Filter, Check } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { useTransactions } from '../hooks/useTransactions';
 import TransactionList from '../components/TransactionList';
@@ -12,6 +12,7 @@ import { useDisclosure } from '../hooks/useDisclosure';
 import { formatCurrency, parseLoanInfo } from '../utils/format';
 import { useMonth } from '../context/MonthContext';
 import LoanParcelsMonth from '../components/LoanParcelsMonth';
+import AppIcon from '../components/AppIcon';
 
 export default function TransactionListPage({ type = 'income' }) {
   const isIncome = type === 'income';
@@ -110,8 +111,6 @@ export default function TransactionListPage({ type = 'income' }) {
     };
   }, [items, installmentGroup]);
 
-  const Icon = isIncome ? ArrowUpCircle : ArrowDownCircle;
-  const accentClass = isIncome ? 'text-positive' : 'text-negative';
   const bgAccent = isIncome ? 'bg-accent text-ink-900' : 'bg-ink-900 text-white';
 
   return (
@@ -145,7 +144,7 @@ export default function TransactionListPage({ type = 'income' }) {
             {isIncome ? 'Entradas' : 'Saídas'} · {label}
           </p>
           <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight flex items-center gap-2 md:gap-3">
-            <Icon className={`w-7 h-7 md:w-10 md:h-10 ${accentClass} flex-shrink-0`} />
+            <AppIcon name={isIncome ? 'income' : 'expense'} size={40} className="w-8 h-8 md:w-11 md:h-11" />
             <span className="truncate">{isIncome ? 'Receitas' : 'Despesas'}</span>
           </h1>
         </div>

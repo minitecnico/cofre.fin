@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { Bug, Lightbulb, Info, Loader2, Send } from 'lucide-react';
+import { Info, Loader2, Send } from 'lucide-react';
 import Modal from './Modal';
 import { feedbackService } from '../services/feedback';
+import AppIcon from './AppIcon';
 
 const MAX = 2000;
 
 const KINDS = [
-  { value: 'problem', label: 'Problema', icon: Bug, placeholder: 'O que aconteceu? Em qual tela? O que você esperava que acontecesse?' },
-  { value: 'suggestion', label: 'Sugestão', icon: Lightbulb, placeholder: 'O que você gostaria de ver no Cofre?' },
+  { value: 'problem', label: 'Problema', art: 'bug', placeholder: 'O que aconteceu? Em qual tela? O que você esperava que acontecesse?' },
+  { value: 'suggestion', label: 'Sugestão', art: 'tip', placeholder: 'O que você gostaria de ver no Cofre?' },
 ];
 
 /** Problema ou sugestão pra central do administrador (aba Mensagens). */
@@ -46,7 +47,7 @@ function FeedbackForm({ onCancel, onSent }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de mensagem">
-        {KINDS.map(({ value, label, icon: Icon }) => (
+        {KINDS.map(({ value, label, art }) => (
           <button
             key={value}
             type="button"
@@ -56,7 +57,7 @@ function FeedbackForm({ onCancel, onSent }) {
               kind === value ? 'border-ink-900 bg-ink-900 text-white' : 'border-ink-200 bg-white text-ink-700 hover:border-ink-400'
             }`}
           >
-            <Icon className="w-4 h-4" /> {label}
+            <AppIcon name={art} size={20} /> {label}
           </button>
         ))}
       </div>

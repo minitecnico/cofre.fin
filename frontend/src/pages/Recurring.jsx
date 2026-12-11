@@ -10,6 +10,7 @@ import Switch from '../components/Switch';
 import LoansSharedWithMe from '../components/LoansSharedWithMe';
 import NickCard from '../components/NickCard';
 import { useDisclosure } from '../hooks/useDisclosure';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Página de gerenciamento de transações recorrentes.
@@ -653,7 +654,6 @@ export default function RecurringPage() {
   const automaticNetMonthly = recurringMonthlyIncome - automaticMonthlyOutflow;
 
   const tabConfig = TAB_CONFIG[activeTab];
-  const TabIcon = tabConfig.icon;
   const activeLoans = loans.filter((l) => l.isActive);
 
   return (
@@ -664,7 +664,7 @@ export default function RecurringPage() {
         <div className="min-w-0">
           <p className="text-[10px] md:text-xs uppercase tracking-widest text-ink-500 font-semibold">Todo mês</p>
           <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight tracking-tight flex items-center gap-2 md:gap-3">
-            <Repeat className="w-7 h-7 md:w-10 md:h-10 flex-shrink-0 text-accent" strokeWidth={2.25} />
+            <AppIcon name="recurring" size={40} className="w-8 h-8 md:w-11 md:h-11" />
             <span>Contas fixas</span>
           </h1>
           <p className="text-sm md:text-base text-ink-500 mt-1">{tabConfig.description}</p>
@@ -688,9 +688,9 @@ export default function RecurringPage() {
       {/* Abas — mesmo estilo de Veículos */}
       <nav className="flex gap-1 overflow-x-auto -mx-1 px-1 pb-1 scrollbar-hide">
         {[
-          { id: 'recurring', label: 'Recorrências', icon: Repeat, count: counts.recurring },
-          { id: 'loan', label: 'Empréstimos', icon: Landmark, count: counts.loan },
-        ].map(({ id, label, icon: Icon, count }) => {
+          { id: 'recurring', label: 'Recorrências', art: 'recurring', count: counts.recurring },
+          { id: 'loan', label: 'Empréstimos', art: 'loan', count: counts.loan },
+        ].map(({ id, label, art, count }) => {
           const active = activeTab === id;
           return (
             <button
@@ -702,7 +702,7 @@ export default function RecurringPage() {
                   : 'bg-surface-soft text-ink-700 hover:bg-ink-200'
               }`}
             >
-              <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.25} />
+              <AppIcon name={art} size={20} />
               <span>{label}</span>
               {count != null && count > 0 && (
                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold flex-shrink-0 ${
@@ -752,9 +752,7 @@ export default function RecurringPage() {
         </div>
       ) : itemsForTab.length === 0 ? (
         <div className="feature-card p-10 md:p-16 text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-surface-soft flex items-center justify-center">
-            <TabIcon className="w-7 h-7 text-ink-500" strokeWidth={1.75} />
-          </div>
+          <AppIcon name={tabConfig.art} size={64} className="mx-auto mb-4" />
           <p className="font-display text-xl md:text-2xl font-bold mb-2 tracking-display">
             {tabConfig.emptyTitle}
           </p>
@@ -1168,14 +1166,14 @@ function BulkActionBar({ count, processing, onPause, onResume, onDelete }) {
 // ─────────────────────────────────────────────────────────────────────────
 const TAB_CONFIG = {
   recurring: {
-    icon: Repeat,
+    art: 'recurring',
     description: 'Aluguel, luz, salário, assinaturas — lançados sozinhos no dia que você definir.',
     cta: 'Nova recorrência',
     emptyTitle: 'Nenhuma recorrência',
     emptyDescription: 'Crie modelos para receitas e despesas que se repetem — salário, aluguel, etc.',
   },
   loan: {
-    icon: Landmark,
+    art: 'loan',
     description: 'Financiamentos e empréstimos de longo prazo (36x, 60x, 120x…), parcela a parcela.',
     cta: 'Novo empréstimo',
     emptyTitle: '',
@@ -1228,9 +1226,7 @@ function LoanCard({ loan, onOpen }) {
   return (
     <button type="button" onClick={onOpen} className="feature-card p-4 md:p-5 w-full text-left hover:shadow-soft-md transition-shadow group">
       <div className="flex items-start gap-3">
-        <span className="w-10 h-10 rounded-xl bg-surface-soft flex items-center justify-center flex-shrink-0">
-          <Landmark className="w-5 h-5 text-ink-700" strokeWidth={2.25} />
-        </span>
+        <AppIcon name="loan" size={40} />
         <div className="min-w-0 flex-1">
           <p className="font-display text-base font-bold truncate">{loan.description}</p>
           <div className="flex items-center gap-1.5 flex-wrap mt-1 text-xs">

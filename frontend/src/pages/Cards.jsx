@@ -8,6 +8,7 @@ import BankLogo from '../components/BankLogo';
 import { useDisclosure } from '../hooks/useDisclosure';
 import { CARD_BRANDS, CARD_PRESET_COLORS } from '../constants';
 import { BANKS, findBank } from '../constants/banks';
+import AppIcon from '../components/AppIcon';
 
 const BANK_OPTIONS = [
   { value: '', label: 'Outro / não listado', icon: <Landmark className="w-[22px] h-[22px] p-0.5 text-ink-300 flex-shrink-0" /> },
@@ -667,8 +668,9 @@ export default function CardsPage() {
           <p className="text-[10px] md:text-xs uppercase tracking-widest text-ink-500 font-semibold">
             Pagamentos
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight">
-            Cartões
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight flex items-center gap-2 md:gap-3">
+            <AppIcon name="cards" size={40} className="w-8 h-8 md:w-11 md:h-11" />
+            <span>Cartões</span>
           </h1>
         </div>
 

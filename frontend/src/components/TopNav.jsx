@@ -1,38 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
-import {
-  Home, ArrowDownCircle, ArrowUpCircle, CreditCard, Tag, LogOut, Wallet, Repeat, Settings,
-  Car, ShieldCheck, ChevronDown,
-} from 'lucide-react';
+import { Wallet, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import AlertCenter from './AlertCenter';
+import AppIcon from './AppIcon';
 
 // Itens diretos e grupos com menu (11 páginas não cabem numa linha só).
 const NAV = [
-  { to: '/', label: 'Início', icon: Home },
+  { to: '/', label: 'Início', art: 'home' },
   {
     label: 'Finanças',
     items: [
-      { to: '/incomes', label: 'Receitas', icon: ArrowUpCircle, hint: 'Entradas do mês' },
-      { to: '/expenses', label: 'Despesas', icon: ArrowDownCircle, hint: 'Contas e gastos' },
-      { to: '/recurring', label: 'Contas fixas', icon: Repeat, hint: 'Aluguel, assinaturas, empréstimos' },
-      { to: '/cards', label: 'Cartões', icon: CreditCard, hint: 'Faturas e limite' },
+      { to: '/incomes', label: 'Receitas', art: 'income', hint: 'Entradas do mês' },
+      { to: '/expenses', label: 'Despesas', art: 'expense', hint: 'Contas e gastos' },
+      { to: '/recurring', label: 'Contas fixas', art: 'recurring', hint: 'Aluguel, assinaturas, empréstimos' },
+      { to: '/cards', label: 'Cartões', art: 'cards', hint: 'Faturas e limite' },
     ],
   },
-  { to: '/cobrancas', label: 'Cobranças' },
-  { to: '/goals', label: 'Objetivos' },
-  { to: '/viagens', label: 'Viagens' },
+  { to: '/cobrancas', label: 'Cobranças', art: 'cobranca' },
+  { to: '/goals', label: 'Objetivos', art: 'goals' },
+  { to: '/viagens', label: 'Viagens', art: 'trips' },
   {
     label: 'Mais',
     items: [
-      { to: '/categories', label: 'Categorias', icon: Tag, hint: 'Receitas e despesas' },
-      { to: '/veiculos', label: 'Veículos', icon: Car, hint: 'Dados, Tabela FIPE e IPVA' },
+      { to: '/categories', label: 'Categorias', art: 'categories', hint: 'Receitas e despesas' },
+      { to: '/veiculos', label: 'Veículos', art: 'vehicles', hint: 'Dados, Tabela FIPE e IPVA' },
     ],
   },
 ];
 
 // Só aparece pra quem é admin (o banco também barra as RPCs do painel).
-const ADMIN_ITEM = { to: '/admin', label: 'Admin', icon: ShieldCheck, hint: 'Central do administrador' };
+const ADMIN_ITEM = { to: '/admin', label: 'Admin', art: 'admin', hint: 'Central do administrador' };
 
 const ITEM = 'relative h-14 px-3 inline-flex items-center gap-1.5 text-sm font-medium transition-colors';
 const ACTIVE = 'text-white after:absolute after:left-3 after:right-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-accent';
@@ -79,10 +77,10 @@ export default function TopNav() {
         <nav className="flex items-center" aria-label="Principal">
           {NAV.map((entry) => {
             if (entry.to) {
-              const Icon = entry.icon;
               return (
                 <NavLink key={entry.to} to={entry.to} end={entry.to === '/'} className={({ isActive: a }) => `${ITEM} ${a ? ACTIVE : IDLE}`}>
-                  {Icon && <Icon className="w-4 h-4" strokeWidth={2.25} />}
+                  {/* Só no lg+: no md a barra não comporta ícone + texto em todos os itens. */}
+                  <AppIcon name={entry.art} size={20} className="hidden lg:block" />
                   {entry.label}
                 </NavLink>
               );
@@ -134,15 +132,13 @@ export default function TopNav() {
                   <p className="text-xs text-ink-500 truncate">{user?.email}</p>
                 </div>
                 <div className="my-1 border-t border-ink-100" />
-                <PanelLink to="/settings" label="Ajustes" icon={Settings} active={isActive('/settings')} />
+                <PanelLink to="/settings" label="Ajustes" art="settings" active={isActive('/settings')} />
                 <button
                   type="button"
                   onClick={logout}
                   className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-ink-700 hover:bg-red-50 hover:text-negative transition-colors"
                 >
-                  <span className="w-8 h-8 rounded-lg bg-ink-100 flex items-center justify-center flex-shrink-0">
-                    <LogOut className="w-4 h-4" />
-                  </span>
+                  <AppIcon name="logout" size={32} />
                   Sair
                 </button>
               </Panel>
@@ -162,16 +158,14 @@ function Panel({ className = '', children }) {
   );
 }
 
-function PanelLink({ to, label, icon: Icon, hint, active }) {
+function PanelLink({ to, label, art, hint, active }) {
   return (
     <NavLink
       to={to}
       role="menuitem"
       className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${active ? 'bg-accent/20' : 'hover:bg-ink-50'}`}
     >
-      <span className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${active ? 'bg-ink-900 text-accent' : 'bg-ink-100 text-ink-700'}`}>
-        <Icon className="w-4 h-4" />
-      </span>
+      <AppIcon name={art} size={32} />
       <span className="min-w-0">
         <span className="block text-sm font-semibold text-ink-900">{label}</span>
         {hint && <span className="block text-xs text-ink-500 truncate">{hint}</span>}

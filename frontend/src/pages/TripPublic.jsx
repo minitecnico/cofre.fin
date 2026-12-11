@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Plane, Loader2, FileWarning, Users } from 'lucide-react';
+import { Loader2, Users } from 'lucide-react';
 import { tripService } from '../services/travel';
 import { formatCurrency, formatDate, formatDateRange } from '../utils/format';
 import { tripCategory } from '../constants';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Página pública /viagem/:code — gastos de uma viagem compartilhada por link,
@@ -34,9 +35,7 @@ export default function TripPublic() {
   if (failed || data === null) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-app px-6 text-center">
-        <div className="w-14 h-14 rounded-2xl bg-ink-100 flex items-center justify-center mb-4">
-          <FileWarning className="w-7 h-7 text-ink-500" />
-        </div>
+        <AppIcon name="notfound" size={56} className="mb-4" />
         <p className="font-display font-bold text-xl">{failed ? 'Não foi possível abrir' : 'Link não encontrado'}</p>
         <p className="text-sm text-ink-500 mt-1 max-w-xs">
           {failed ? 'Confira sua internet e tente de novo.' : 'Este link não existe mais. Peça um novo a quem te enviou.'}
@@ -60,9 +59,7 @@ export default function TripPublic() {
     <div className="min-h-screen bg-gradient-app">
       <header className="bg-gradient-dark text-white">
         <div className="max-w-3xl mx-auto px-4 md:px-6 py-4 flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center flex-shrink-0">
-            <Plane className="w-5 h-5 text-ink-900" />
-          </div>
+          <AppIcon name="trips" size={40} />
           <div className="min-w-0">
             <p className="font-display font-bold text-base md:text-lg leading-tight">Gastos da viagem</p>
             <p className="text-xs text-ink-300">Compartilhado pelo Cofre · atualizado ao vivo</p>

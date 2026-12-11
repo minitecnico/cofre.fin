@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
-import {
-  ShieldCheck, Activity, Users, BarChart3, ScrollText, Search, X, RefreshCw, Loader2,
-  CheckCircle2, Clock, MinusCircle, AlertTriangle, Eye, LogIn, LogOut, UserPlus, KeyRound,
-  Link2, UserCog, Database, HardDrive, MessageSquare, Bell, Bug, Lightbulb, Mail, Smartphone,
-} from 'lucide-react';
+import { Search, X, RefreshCw, Loader2, CheckCircle2, Clock, MinusCircle, AlertTriangle, Eye, LogIn, LogOut, UserPlus, KeyRound, Link2, UserCog, Database, HardDrive, MessageSquare, Bell, Bug, Lightbulb, Mail, Smartphone } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { adminService } from '../services/admin';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Central do administrador (/admin) — uso do app, usuários, páginas, logs e
@@ -24,11 +21,11 @@ const GRID = '#f4f4f5';  // ink-100
 const AXIS = '#a1a1aa';  // ink-400
 
 const TABS = [
-  { id: 'overview', label: 'Visão geral', icon: Activity },
-  { id: 'users', label: 'Usuários', icon: Users },
-  { id: 'usage', label: 'Uso', icon: BarChart3 },
-  { id: 'logs', label: 'Logs', icon: ScrollText },
-  { id: 'feedback', label: 'Mensagens', icon: MessageSquare },
+  { id: 'overview', label: 'Visão geral', art: 'stats' },
+  { id: 'users', label: 'Usuários', art: 'group' },
+  { id: 'usage', label: 'Uso', art: 'usage' },
+  { id: 'logs', label: 'Logs', art: 'logs' },
+  { id: 'feedback', label: 'Mensagens', art: 'feedback' },
 ];
 
 const ROUTE_NAMES = {
@@ -87,14 +84,14 @@ export default function Admin() {
       <div data-tour="page-header">
         <p className="text-[10px] md:text-xs uppercase tracking-widest text-ink-500 font-semibold">Administração</p>
         <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight tracking-tight flex items-center gap-2 md:gap-3">
-          <ShieldCheck className="w-7 h-7 md:w-10 md:h-10 flex-shrink-0 text-ink-900" strokeWidth={2.25} />
+          <AppIcon name="admin" size={40} className="w-8 h-8 md:w-11 md:h-11" />
           <span>Central do administrador</span>
         </h1>
         <p className="text-sm md:text-base text-ink-500 mt-1">Uso do Cofre, usuários e logs. Só contagens e datas — nada dos dados financeiros de ninguém.</p>
       </div>
 
       <div className="card-flat p-1.5 grid grid-cols-3 sm:grid-cols-5 gap-1">
-        {TABS.map(({ id, label, icon: Icon }) => (
+        {TABS.map(({ id, label, art }) => (
           <button
             key={id}
             onClick={() => setTab(id)}
@@ -102,7 +99,7 @@ export default function Admin() {
               tab === id ? 'bg-gradient-dark text-white shadow-soft' : 'text-ink-600 hover:bg-ink-100'
             }`}
           >
-            <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.25} />
+            <AppIcon name={art} size={20} />
             <span className="truncate">{label}</span>
             {id === 'feedback' && openFeedback > 0 && (
               <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-negative text-white text-[10px] font-bold leading-[18px] text-center tabular-nums">

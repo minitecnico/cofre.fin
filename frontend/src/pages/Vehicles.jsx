@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Car, Plus, Search } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import Modal from '../components/Modal';
 import VehicleCard from '../components/VehicleCard';
 import VehicleForm from '../components/VehicleForm';
 import FipeLookup from '../components/FipeLookup';
 import { vehicleService } from '../services/vehicles';
+import AppIcon from '../components/AppIcon';
 
 const TABS = [
-  { id: 'meus', label: 'Meus veículos', icon: Car },
-  { id: 'fipe', label: 'Tabela FIPE', icon: Search },
+  { id: 'meus', label: 'Meus veículos', art: 'vehicles' },
+  { id: 'fipe', label: 'Tabela FIPE', art: 'search' },
 ];
 
 /**
@@ -45,7 +46,7 @@ export default function Vehicles() {
       <div data-tour="page-header">
         <p className="text-[10px] md:text-xs uppercase tracking-widest text-ink-500 font-semibold">Seus carros e motos</p>
         <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight tracking-tight flex items-center gap-2 md:gap-3">
-          <Car className="w-7 h-7 md:w-10 md:h-10 flex-shrink-0 text-accent" strokeWidth={2.25} />
+          <AppIcon name="vehicles" size={40} className="w-8 h-8 md:w-11 md:h-11" />
           <span>Veículos</span>
         </h1>
         <p className="text-sm md:text-base text-ink-500 mt-1">
@@ -54,13 +55,13 @@ export default function Vehicles() {
       </div>
 
       <nav className="flex gap-1 overflow-x-auto -mx-1 px-1 pb-1 scrollbar-hide">
-        {TABS.map(({ id, label, icon: Icon }) => {
+        {TABS.map(({ id, label, art }) => {
           const active = tab === id;
           return (
             <button key={id} type="button" onClick={() => setTab(id)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-full text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
                 active ? 'bg-ink-950 text-white' : 'bg-surface-soft text-ink-700 hover:bg-ink-200'}`}>
-              <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.25} />
+              <AppIcon name={art} size={20} />
               <span>{label}</span>
               {id === 'meus' && vehicles.length > 0 && (
                 <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-accent text-ink-950' : 'bg-white text-ink-700'}`}>
@@ -89,9 +90,7 @@ export default function Vehicles() {
             <div className="h-40 bg-ink-100 animate-pulse rounded-2xl" />
           ) : vehicles.length === 0 ? (
             <div className="feature-card p-10 md:p-16 text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-surface-soft flex items-center justify-center">
-                <Car className="w-7 h-7 text-ink-500" />
-              </div>
+              <AppIcon name="vehicles" size={64} className="mx-auto mb-4" />
               <p className="font-display text-lg font-bold">Nenhum veículo cadastrado</p>
               <p className="text-sm text-ink-500 mt-1 max-w-md mx-auto">
                 Cadastre a placa e o estado para acompanhar o IPVA, e busque o modelo na Tabela FIPE para saber quanto ele vale.

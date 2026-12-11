@@ -7,6 +7,7 @@ import NickCard from '../components/NickCard';
 import TripForm from '../components/TripForm';
 import TripBudgetBar from '../components/TripBudgetBar';
 import { formatCurrency, formatDateRange } from '../utils/format';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Viagens — cada viagem tem o próprio caderno de gastos, à parte das finanças
@@ -30,7 +31,7 @@ export default function Trips() {
         <div>
           <p className="text-[10px] md:text-xs uppercase tracking-widest text-ink-500 font-semibold">Centro de custos</p>
           <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight tracking-tight flex items-center gap-2 md:gap-3">
-            <Plane className="w-7 h-7 md:w-10 md:h-10 flex-shrink-0 text-accent" strokeWidth={2.25} />
+            <AppIcon name="trips" size={40} className="w-8 h-8 md:w-11 md:h-11" />
             <span>Viagens</span>
           </h1>
           <p className="text-sm md:text-base text-ink-500 mt-1">Quanto cada viagem custou — à parte das despesas do mês.</p>
@@ -66,9 +67,7 @@ export default function Trips() {
           {trips.map((t) => (
             <Link key={t.id} to={`/viagens/${t.id}`} className="card-flat p-4 md:p-5 flex flex-col gap-3 hover:shadow-soft-md hover:-translate-y-0.5 transition-all duration-200">
               <div className="flex items-start gap-3">
-                <span className="w-10 h-10 rounded-xl bg-ink-900 text-accent flex items-center justify-center flex-shrink-0">
-                  <Plane className="w-5 h-5" />
-                </span>
+                <AppIcon name="trips" size={40} />
                 <div className="min-w-0 flex-1">
                   <p className="font-display font-bold text-base text-ink-900 truncate">{t.name}</p>
                   {t.destination && <p className="text-xs text-ink-600 truncate">{t.destination}</p>}
@@ -133,9 +132,7 @@ function TripInvites({ invites, onRespond }) {
       {invites.map((i) => (
         <div key={i.id} className="card-flat p-4 flex flex-col sm:flex-row sm:items-center gap-3 animate-slide-up">
           <div className="flex items-start gap-3 flex-1 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-accent flex items-center justify-center flex-shrink-0">
-              <Plane className="w-5 h-5 text-ink-900" />
-            </div>
+            <AppIcon name="trips" size={40} />
             <div className="min-w-0">
               <p className="text-sm"><strong>{i.inviter_name}</strong> convidou você para a viagem</p>
               <p className="font-display font-bold truncate">

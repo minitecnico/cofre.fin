@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Car, Pencil, RefreshCw, Loader2, CalendarClock, ExternalLink, Landmark, ChevronRight } from 'lucide-react';
+import { Pencil, RefreshCw, Loader2, CalendarClock, ExternalLink, Landmark, ChevronRight } from 'lucide-react';
 import { vehicleService } from '../services/vehicles';
 import { fipeService } from '../services/fipe';
 import { formatCurrency, formatDate, parseAmount } from '../utils/format';
 import { formatPlate, ipvaInfo } from '../utils/vehicle';
+import AppIcon from './AppIcon';
 
 /**
  * Ficha resumida do veículo: dados, preço FIPE (com "Atualizar", que reconsulta
@@ -39,9 +40,7 @@ export default function VehicleCard({ vehicle, onEdit, onChange, showLoanLink = 
     <div className="feature-card p-5 md:p-6 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-xl bg-accent flex items-center justify-center flex-shrink-0">
-            <Car className="w-5 h-5 text-ink-950" strokeWidth={2.25} />
-          </div>
+          <AppIcon name="vehicles" size={44} />
           <div className="min-w-0">
             <p className="font-display text-base md:text-lg font-bold leading-tight break-words">{title}</p>
             <p className="text-xs text-ink-500 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">

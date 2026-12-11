@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Users, Check, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { goalService } from '../services/goals';
 import { formatCurrency } from '../utils/format';
+import AppIcon from './AppIcon';
 
 /**
  * Convites recebidos para metas coletivas. A pessoa só entra na meta depois de
@@ -31,9 +32,7 @@ export default function GoalInvites({ invites, onResponded }) {
       {invites.map((i) => (
         <div key={i.id} className="card-flat p-4 flex flex-col sm:flex-row sm:items-center gap-3 border-l-4 border-accent animate-slide-up">
           <div className="flex items-start gap-3 flex-1 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-accent flex items-center justify-center flex-shrink-0">
-              <Users className="w-5 h-5 text-ink-900" />
-            </div>
+            <AppIcon name="group" size={40} />
             <div className="min-w-0">
               <p className="text-sm">
                 <strong>{i.inviter_name}</strong> convidou você para a meta coletiva

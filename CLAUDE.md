@@ -27,7 +27,7 @@ Estas quatro regras valem para qualquer alteração de código. Versão completa
 | UI | React | ^18.3 |
 | Roteamento | react-router-dom | ^6.23 |
 | Estilo | Tailwind CSS | ^3.4 |
-| Ícones | lucide-react | ^0.383 |
+| Ícones | lucide-react (ação) + Fluent Emoji Flat via `AppIcon` (tema) | ^0.383 |
 | Gráficos | Recharts | ^2.12 |
 | Planilhas | xlsx (SheetJS) | ^0.18 |
 | Backend | @supabase/supabase-js | ^2.45 |
@@ -96,7 +96,8 @@ frontend/
     │   ├── TransactionList.jsx     # lista com togglePaid e ações
     │   ├── BatchTransactionForm.jsx # lançamento em massa
     │   ├── AlertCenter.jsx         # sino de alertas
-    │   ├── AppIcon.jsx             # ícones ilustrados (docs/estilo-icones-ideias.md) do Acesso rápido
+    │   ├── AppIcon.jsx             # ícone ilustrado de tema (docs/estilo-icones-ideias.md)
+    │   ├── appIconArt.js           # GERADO por scripts/build-app-icons.mjs (npm run icons)
     │   ├── ChangePasswordModal.jsx
     │   ├── GoalsList.jsx
     │   ├── WeeklyChallenge.jsx     # desafio 52 semanas
@@ -340,7 +341,9 @@ Borda: `border` (1px) em `hairline-light`/`ink-200`; selecionado = `border-ink-9
 
 ### Ícones ilustrados
 
-Para ícones ilustrados (estilo app icon, um por tema), seguir `docs/estilo-icones-ideias.md`: prompt base, regras e checklist. Implementados como SVG em `components/AppIcon.jsx` (cards do Acesso rápido no Início); ícone novo entra no mapa `ICONS` com a mesma moldura, sombra e nível de detalhe. Ícones de interface continuam sendo `lucide-react`.
+Todo ícone que representa um **tema** (página, seção, aba, item de navegação, card, estado vazio) usa `<AppIcon name="…" />` (`components/AppIcon.jsx`), no estilo de `docs/estilo-icones-ideias.md`: squircle com gradiente + objeto central + sombra suave, sem texto. Ícones de **ação/status** (fechar, setas, +, lixeira, check, alertas) continuam `lucide-react`. Cores escolhidas pelo usuário (cartão, meta) e o logo ficam como estão.
+
+Os objetos vêm do Fluent Emoji Flat (Microsoft, MIT; devDependency `@iconify-json/fluent-emoji-flat`). `scripts/build-app-icons.mjs` copia só os usados para `components/appIconArt.js` (gerado, não editar). Ícone novo: acrescente no mapa `ICONS` do script (nome → emoji + duas cores de fundo, com contraste alto e sem "$" ou letras no emoji) e rode `npm run icons`.
 
 ### Animações
 

@@ -1,35 +1,33 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import {
-  Home, ArrowDownCircle, ArrowUpCircle, CreditCard,
-  MoreHorizontal, Repeat, Sparkles, HandCoins, Tag, Settings, X, Car, ShieldCheck, Plane,
-} from 'lucide-react';
+import { MoreHorizontal, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import AppIcon from './AppIcon';
 import { motion, useReducedMotion } from 'motion/react';
 
 // Itens fixos na barra inferior (mobile) — os de uso diário.
 const primary = [
-  { to: '/', label: 'Início', icon: Home, end: true },
-  { to: '/incomes', label: 'Receitas', icon: ArrowUpCircle },
-  { to: '/expenses', label: 'Despesas', icon: ArrowDownCircle },
-  { to: '/cobrancas', label: 'Cobranças', icon: HandCoins },
+  { to: '/', label: 'Início', art: 'home', end: true },
+  { to: '/incomes', label: 'Receitas', art: 'income' },
+  { to: '/expenses', label: 'Despesas', art: 'expense' },
+  { to: '/cobrancas', label: 'Cobranças', art: 'cobranca' },
 ];
 
 // Itens secundários — abrem na folha "Mais" (resolve a falta de espaço e
 // dá acesso mobile a páginas que antes só existiam na sidebar do desktop).
 const secondary = [
-  { to: '/cards', label: 'Cartões', icon: CreditCard },
-  { to: '/recurring', label: 'Contas fixas', icon: Repeat },
-  { to: '/goals', label: 'Objetivos', icon: Sparkles },
-  { to: '/viagens', label: 'Viagens', icon: Plane },
-  { to: '/categories', label: 'Categorias', icon: Tag },
-  { to: '/veiculos', label: 'Veículos', icon: Car },
-  { to: '/settings', label: 'Ajustes', icon: Settings },
+  { to: '/cards', label: 'Cartões', art: 'cards' },
+  { to: '/recurring', label: 'Contas fixas', art: 'recurring' },
+  { to: '/goals', label: 'Objetivos', art: 'goals' },
+  { to: '/viagens', label: 'Viagens', art: 'trips' },
+  { to: '/categories', label: 'Categorias', art: 'categories' },
+  { to: '/veiculos', label: 'Veículos', art: 'vehicles' },
+  { to: '/settings', label: 'Ajustes', art: 'settings' },
 ];
 
 export default function BottomNav() {
   const { isAdmin } = useAuth();
-  const moreItems = isAdmin ? [...secondary, { to: '/admin', label: 'Admin', icon: ShieldCheck }] : secondary;
+  const moreItems = isAdmin ? [...secondary, { to: '/admin', label: 'Admin', art: 'admin' }] : secondary;
   const [moreOpen, setMoreOpen] = useState(false);
   const reduce = useReducedMotion();
 
@@ -39,7 +37,7 @@ export default function BottomNav() {
         className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-gradient-dark text-ink-50 grid grid-cols-5 shadow-soft-xl"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        {primary.map(({ to, label, icon: Icon, end }) => (
+        {primary.map(({ to, label, art, end }) => (
           <NavLink
             key={to}
             to={to}
@@ -60,7 +58,8 @@ export default function BottomNav() {
                     transition={reduce ? { duration: 0 } : { type: 'spring', damping: 30, stiffness: 400 }}
                   />
                 )}
-                <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 2} />
+                {/* Inativo fica apagado: o colorido marca onde a pessoa está. */}
+                <AppIcon name={art} size={24} className={`transition-opacity ${isActive ? '' : 'opacity-60'}`} />
                 <span className={`text-[10px] tracking-wide ${isActive ? 'font-bold' : 'font-medium'}`}>{label}</span>
               </>
             )}
@@ -92,7 +91,7 @@ export default function BottomNav() {
               </button>
             </div>
             <div className="grid grid-cols-3 gap-2">
-              {moreItems.map(({ to, label, icon: Icon }) => (
+              {moreItems.map(({ to, label, art }) => (
                 <NavLink
                   key={to}
                   to={to}
@@ -103,7 +102,7 @@ export default function BottomNav() {
                     }`
                   }
                 >
-                  <Icon className="w-5 h-5" strokeWidth={2.25} />
+                  <AppIcon name={art} size={36} />
                   <span className="text-xs font-semibold text-center leading-tight">{label}</span>
                 </NavLink>
               ))}

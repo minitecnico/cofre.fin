@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Landmark, Check, X, Loader2, LogOut } from 'lucide-react';
+import { Check, X, Loader2, LogOut } from 'lucide-react';
 import Modal from './Modal';
 import LoanStatement from './LoanStatement';
 import SharedLoanDocs from './SharedLoanDocs';
 import { loanService } from '../services';
 import { useAuth } from '../context/AuthContext';
 import { formatCurrency, parseLoanInfo } from '../utils/format';
+import AppIcon from './AppIcon';
 
 /**
  * Lado de quem foi convidado pelo @nick: convites pendentes (aceitar/recusar)
@@ -59,9 +60,7 @@ export default function LoansSharedWithMe() {
       {invites.map((i) => (
         <div key={i.id} className="card-flat p-4 flex flex-col sm:flex-row sm:items-center gap-3 animate-slide-up">
           <div className="flex items-start gap-3 flex-1 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-gradient-accent flex items-center justify-center flex-shrink-0">
-              <Landmark className="w-5 h-5 text-ink-900" />
-            </div>
+            <AppIcon name="loan" size={40} />
             <div className="min-w-0">
               <p className="text-sm"><strong>{i.inviter_name}</strong> quer compartilhar um empréstimo com você</p>
               <p className="font-display font-bold truncate">{i.description || 'Empréstimo'}</p>

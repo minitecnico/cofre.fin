@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Loader2, Copy, Check, FileWarning, QrCode } from 'lucide-react';
+import { Loader2, Copy, Check, QrCode } from 'lucide-react';
 import { resolvePixLink } from '../services';
 import { formatCurrency } from '../utils/format';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Rota pública /pix/:code — página de pagamento PIX.
@@ -43,9 +44,7 @@ export default function PixPay() {
   if (!data) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-app p-6 text-center">
-        <div className="w-14 h-14 rounded-2xl bg-ink-100 flex items-center justify-center mb-3">
-          <FileWarning className="w-7 h-7 text-ink-500" />
-        </div>
+        <AppIcon name="notfound" size={56} className="mb-3" />
         <p className="font-display font-bold text-lg text-ink-900">Cobrança não encontrada</p>
         <p className="text-sm text-ink-500 mt-1">Este link de pagamento não existe mais.</p>
       </div>

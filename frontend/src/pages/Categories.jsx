@@ -3,6 +3,7 @@ import { Plus, Tag, Trash2, Pencil } from 'lucide-react';
 import { categoryService } from '../services';
 import Modal from '../components/Modal';
 import { useDisclosure } from '../hooks/useDisclosure';
+import AppIcon from '../components/AppIcon';
 
 const PRESET_COLORS = [
   '#10b981', '#06b6d4', '#3b82f6', '#8b5cf6',
@@ -162,8 +163,9 @@ export default function CategoriesPage() {
           <p className="text-[10px] md:text-xs uppercase tracking-widest text-ink-500 font-semibold">
             Organização
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight">
-            Categorias
+          <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight flex items-center gap-2 md:gap-3">
+            <AppIcon name="categories" size={40} className="w-8 h-8 md:w-11 md:h-11" />
+            <span>Categorias</span>
           </h1>
         </div>
 

@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  Loader2, Copy, Check, FileWarning, QrCode, Lock, AlertTriangle, ReceiptText, Minus,
-  KeyRound, CalendarDays, Smartphone, BellRing, Paperclip,
-} from 'lucide-react';
+import { Loader2, Copy, Check, FileWarning, QrCode, Lock, AlertTriangle, Minus, KeyRound, CalendarDays, Smartphone, BellRing, Paperclip } from 'lucide-react';
 import Modal from '../components/Modal';
 import BankLogo from '../components/BankLogo';
 import PaidDisclosure from '../components/PaidDisclosure';
@@ -15,6 +12,7 @@ import { formatCurrency, formatDate, todayISO } from '../utils/format';
 import { groupCharges, summarizeCharges, baseDescription, isOverdue } from '../utils/charges';
 import { BANKS_WITH_APP, findBank } from '../constants/banks';
 import { PIX_KEY_TYPES, RECEIPT_ACCEPT } from '../constants';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Rota pública /extrato/:code — a "Central de pagamentos" do DEVEDOR.
@@ -137,9 +135,7 @@ export default function DebtorStatement() {
       <header className="bg-gradient-dark text-white">
         <div className="max-w-5xl mx-auto px-4 md:px-6 py-4 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center flex-shrink-0">
-              <ReceiptText className="w-5 h-5 text-ink-900" />
-            </div>
+            <AppIcon name="cobranca" size={40} />
             <div className="min-w-0">
               <p className="font-display font-bold text-base md:text-lg leading-tight">Central de pagamentos</p>
               {data.owner_name && <p className="text-xs text-ink-300 truncate">Cobrança de {data.owner_name}</p>}

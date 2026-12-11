@@ -1,10 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import {
-  Users, Plus, Trash2, MessageCircle, QrCode, FileText,
-  ChevronDown, ChevronRight, KeyRound, Loader2, CheckCircle2, Copy, Check,
-  AlertTriangle, Wallet, Share2, CreditCard, Pencil, Star, Link2, X,
-  Bell, BellRing, Clock, Send, Lock, Minus, ListChecks, ExternalLink, RefreshCw, HandCoins, Paperclip,
-} from 'lucide-react';
+import { Plus, Trash2, MessageCircle, QrCode, FileText, ChevronDown, ChevronRight, KeyRound, Loader2, CheckCircle2, Copy, Check, AlertTriangle, Wallet, Share2, CreditCard, Pencil, Star, Link2, X, Bell, BellRing, Clock, Send, Lock, Minus, ListChecks, ExternalLink, RefreshCw, HandCoins, Paperclip } from 'lucide-react';
 import Modal from '../components/Modal';
 import Stepper from '../components/Stepper';
 import Select from '../components/Select';
@@ -27,6 +22,7 @@ import { BANKS } from '../constants/banks';
 import { buildPixPayload, pixQrCodeDataUrl } from '../services/pix';
 import { pixLinkService } from '../services/cobrancas';
 import { buildReminderText, waLink, generateChargesPdf, downloadPdf, shareReportFile } from '../services/cobrancasReport';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Página de Cobranças — a "carteira do credor".
@@ -298,7 +294,10 @@ export default function Cobrancas() {
       {/* Cabeçalho */}
       <div data-tour="page-header" className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight">Cobranças</h1>
+          <h1 className="font-display text-2xl md:text-3xl font-bold tracking-tight flex items-center gap-2 md:gap-3">
+            <AppIcon name="cobranca" size={40} className="w-8 h-8 md:w-10 md:h-10" />
+            <span>Cobranças</span>
+          </h1>
           <p className="text-ink-500 text-sm mt-1 truncate">Controle quem te deve e cobre pelo WhatsApp.</p>
         </div>
         <div className="flex gap-2 flex-shrink-0">
@@ -503,9 +502,7 @@ function SummaryTile({ label, value, icon: Icon, tone, className = '' }) {
 function EmptyState({ onAdd }) {
   return (
     <div className="card-flat p-8 text-center">
-      <div className="w-14 h-14 mx-auto mb-3 rounded-2xl bg-accent/20 flex items-center justify-center">
-        <Users className="w-7 h-7 text-ink-900" strokeWidth={2.25} />
-      </div>
+      <AppIcon name="group" size={56} className="mx-auto mb-3" />
       <p className="font-display font-bold text-base text-ink-900">Nenhuma cobrança ainda</p>
       <p className="text-xs text-ink-500 mt-1 mb-4">Cadastre quem te deve pra começar a controlar.</p>
       <button onClick={onAdd} className="btn-primary inline-flex items-center gap-2 min-h-[44px]">

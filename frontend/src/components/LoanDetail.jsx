@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link2, Copy, Check, ExternalLink, MessageCircle, RefreshCw, Loader2, Pencil, Users, UserPlus, Clock, X, Trash2 } from 'lucide-react';
+import { Link2, Copy, Check, ExternalLink, MessageCircle, RefreshCw, Loader2, Pencil, UserPlus, Clock, X, Trash2 } from 'lucide-react';
 import LoanStatement from './LoanStatement';
 import LoanReceipts from './LoanReceipts';
 import LoanExpenses from './LoanExpenses';
@@ -7,6 +7,7 @@ import LoanVehicle from './LoanVehicle';
 import Switch from './Switch';
 import { loanService, loanShareUrl } from '../services';
 import { parseAmount, parseLoanInfo } from '../utils/format';
+import AppIcon from './AppIcon';
 
 const SECONDARY_BTN = 'inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-full border border-ink-300 bg-white text-ink-900 font-bold text-sm whitespace-nowrap shadow-soft hover:bg-ink-50 transition-colors';
 
@@ -352,7 +353,7 @@ function LoanPeople({ groupId }) {
   return (
     <section className="rounded-2xl border border-hairline-light p-4 space-y-3">
       <div>
-        <p className="font-display font-bold flex items-center gap-1.5"><Users className="w-4 h-4" /> Quem acompanha</p>
+        <p className="font-display font-bold flex items-center gap-1.5"><AppIcon name="group" size={20} /> Quem acompanha</p>
         <p className="text-sm text-ink-500 mt-0.5">
           Convide outro usuário do Cofre pelo @nick. Depois de aceitar, a pessoa vê este empréstimo na aba Empréstimos (só leitura).
         </p>

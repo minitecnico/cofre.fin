@@ -1,14 +1,12 @@
 import { useState, useEffect } from 'react';
-import {
-  Settings as SettingsIcon, LogOut, Mail, User as UserIcon,
-  FileSpreadsheet, Key, CheckCircle2, X, Compass, MessageSquare,
-} from 'lucide-react';
+import { Mail, User as UserIcon, CheckCircle2, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useTour } from '../context/TourContext';
 import ChangePasswordModal from '../components/ChangePasswordModal';
 import GoogleIcon from '../components/GoogleIcon';
 import FeedbackModal from '../components/FeedbackModal';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Página de Ajustes — versão minimalista.
@@ -82,7 +80,7 @@ export default function Settings() {
           Configurações
         </p>
         <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mt-1 leading-tight tracking-tight flex items-center gap-2 md:gap-3">
-          <SettingsIcon className="w-7 h-7 md:w-10 md:h-10 flex-shrink-0" strokeWidth={2.25} />
+          <AppIcon name="settings" size={40} className="w-8 h-8 md:w-11 md:h-11" />
           <span>Ajustes</span>
         </h1>
       </div>
@@ -172,9 +170,7 @@ export default function Settings() {
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-ink-100 group-hover:bg-ink-900 group-hover:text-white flex items-center justify-center text-ink-700 transition-all duration-200 flex-shrink-0">
-              <Key className="w-5 h-5" strokeWidth={2.25} />
-            </div>
+            <AppIcon name="password" size={48} />
             <div className="min-w-0">
               <p className="font-display font-bold text-base md:text-lg text-ink-900">
                 Alterar senha
@@ -195,9 +191,7 @@ export default function Settings() {
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-accent/30 group-hover:bg-gradient-accent group-hover:shadow-soft-md flex items-center justify-center text-ink-900 transition-all duration-200 flex-shrink-0">
-              <FileSpreadsheet className="w-5 h-5" strokeWidth={2.25} />
-            </div>
+            <AppIcon name="import" size={48} />
             <div className="min-w-0">
               <p className="font-display font-bold text-base md:text-lg text-ink-900">
                 Importar e exportar
@@ -218,9 +212,7 @@ export default function Settings() {
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-ink-100 group-hover:bg-ink-900 group-hover:text-white flex items-center justify-center text-ink-700 transition-all duration-200 flex-shrink-0">
-              <Compass className="w-5 h-5" strokeWidth={2.25} />
-            </div>
+            <AppIcon name="tour" size={48} />
             <div className="min-w-0">
               <p className="font-display font-bold text-base md:text-lg text-ink-900">
                 Rever tour guiado
@@ -241,9 +233,7 @@ export default function Settings() {
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-ink-100 group-hover:bg-ink-900 group-hover:text-white flex items-center justify-center text-ink-700 transition-all duration-200 flex-shrink-0">
-              <MessageSquare className="w-5 h-5" strokeWidth={2.25} />
-            </div>
+            <AppIcon name="feedback" size={48} />
             <div className="min-w-0">
               <p className="font-display font-bold text-base md:text-lg text-ink-900">
                 Relatar problema ou sugerir
@@ -264,9 +254,7 @@ export default function Settings() {
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex items-center gap-4 min-w-0">
-            <div className="w-12 h-12 rounded-xl bg-red-50 group-hover:bg-negative group-hover:text-white flex items-center justify-center text-negative transition-all duration-200 flex-shrink-0">
-              <LogOut className="w-5 h-5" strokeWidth={2.25} />
-            </div>
+            <AppIcon name="logout" size={48} />
             <div className="min-w-0">
               <p className="font-display font-bold text-base md:text-lg text-ink-900">
                 Sair da conta

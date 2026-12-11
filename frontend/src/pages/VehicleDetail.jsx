@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Car, LayoutDashboard, Receipt, Paperclip, Settings2 } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
 import VehicleCard from '../components/VehicleCard';
 import VehicleForm from '../components/VehicleForm';
@@ -12,12 +12,13 @@ import { loanService } from '../services';
 import { LOAN_EXPENSE_CATEGORIES } from '../constants';
 import { formatCurrency } from '../utils/format';
 import { formatPlate, vehicleStats } from '../utils/vehicle';
+import AppIcon from '../components/AppIcon';
 
 const TABS = [
-  { id: 'resumo', label: 'Resumo', icon: LayoutDashboard },
-  { id: 'despesas', label: 'Despesas', icon: Receipt },
-  { id: 'documentos', label: 'Documentos', icon: Paperclip },
-  { id: 'dados', label: 'Dados', icon: Settings2 },
+  { id: 'resumo', label: 'Resumo', art: 'stats' },
+  { id: 'despesas', label: 'Despesas', art: 'receipt' },
+  { id: 'documentos', label: 'Documentos', art: 'documents' },
+  { id: 'dados', label: 'Dados', art: 'settings' },
 ];
 const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const MONTHS_LONG = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
@@ -80,9 +81,7 @@ export default function VehicleDetail() {
           <ArrowLeft className="w-4 h-4" /> Veículos
         </Link>
         <div className="flex items-start gap-3">
-          <span className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-accent flex items-center justify-center flex-shrink-0">
-            <Car className="w-5 h-5 md:w-6 md:h-6 text-ink-950" strokeWidth={2.25} />
-          </span>
+          <AppIcon name="vehicles" size={48} className="w-10 h-10 md:w-12 md:h-12" />
           <div className="min-w-0">
             <h1 className="font-display text-xl sm:text-2xl md:text-3xl font-bold leading-tight tracking-tight break-words">{title}</h1>
             <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-ink-500">
@@ -98,13 +97,13 @@ export default function VehicleDetail() {
       </div>
 
       <nav className="flex gap-1 overflow-x-auto -mx-1 px-1 pb-1 scrollbar-hide">
-        {TABS.map(({ id: t, label, icon: Icon }) => {
+        {TABS.map(({ id: t, label, art }) => {
           const active = tab === t;
           return (
             <button key={t} type="button" onClick={() => setTab(t)}
               className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[40px] rounded-full text-sm font-semibold transition-all duration-200 whitespace-nowrap ${
                 active ? 'bg-ink-950 text-white' : 'bg-surface-soft text-ink-700 hover:bg-ink-200'}`}>
-              <Icon className="w-4 h-4 flex-shrink-0" strokeWidth={2.25} />
+              <AppIcon name={art} size={20} />
               <span>{label}</span>
             </button>
           );

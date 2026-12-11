@@ -1,8 +1,5 @@
 import { useState, useRef, useMemo } from 'react';
-import {
-  FileSpreadsheet, Download, Upload, FileDown, AlertCircle,
-  CheckCircle2, AlertTriangle, FileText, ArrowLeft, Sparkles,
-} from 'lucide-react';
+import { Download, Upload, AlertCircle, CheckCircle2, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   generateTemplateXLSX,
@@ -14,6 +11,7 @@ import {
 } from '../services/importExport';
 import { useMonth } from '../context/MonthContext';
 import { formatCurrency } from '../utils/format';
+import AppIcon from '../components/AppIcon';
 
 /**
  * Página: Importar / Exportar transações via CSV.
@@ -138,7 +136,7 @@ export default function ImportExport() {
           <ArrowLeft className="w-3 h-3" /> Ajustes
         </Link>
         <h1 className="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight tracking-tight flex items-center gap-2 md:gap-3">
-          <FileSpreadsheet className="w-7 h-7 md:w-10 md:h-10 flex-shrink-0" strokeWidth={2.25} />
+          <AppIcon name="import" size={40} className="w-8 h-8 md:w-11 md:h-11" />
           <span>Importar e Exportar</span>
         </h1>
         <p className="text-sm md:text-base text-ink-500">
@@ -174,7 +172,7 @@ export default function ImportExport() {
               <ActionCard
                 title="Modelo Excel"
                 description="Planilha .xlsx com cabeçalhos certos, suas categorias e cartões em abas separadas."
-                icon={FileText}
+                art="template"
                 buttonLabel={exportingTemplate ? 'Gerando…' : 'Baixar modelo'}
                 onClick={handleDownloadTemplate}
                 disabled={exportingTemplate}
@@ -183,7 +181,7 @@ export default function ImportExport() {
               <ActionCard
                 title={`Transações de ${label}`}
                 description="Exporta apenas o mês selecionado como Excel, com tudo já preenchido."
-                icon={Download}
+                art="month"
                 buttonLabel={exportingMonth ? 'Exportando…' : 'Baixar mês'}
                 onClick={handleExportMonth}
                 disabled={exportingMonth}
@@ -191,7 +189,7 @@ export default function ImportExport() {
               <ActionCard
                 title="Histórico completo"
                 description="Todas as transações já cadastradas em Excel. Útil pra backup."
-                icon={FileDown}
+                art="history"
                 buttonLabel={exportingAll ? 'Exportando…' : 'Baixar tudo'}
                 onClick={handleExportAll}
                 disabled={exportingAll}
@@ -207,9 +205,7 @@ export default function ImportExport() {
 
             <div className="card-flat p-5 md:p-6 space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-xl bg-accent/30 flex items-center justify-center flex-shrink-0">
-                  <Sparkles className="w-5 h-5 text-ink-900" strokeWidth={2.5} />
-                </div>
+                <AppIcon name="tip" size={40} />
                 <div className="min-w-0 flex-1">
                   <h3 className="font-display font-bold text-base md:text-lg tracking-tight">
                     Como funciona
@@ -285,15 +281,11 @@ export default function ImportExport() {
 // Subcomponentes
 // ─────────────────────────────────────────────────────────────────────────
 
-function ActionCard({ title, description, icon: Icon, buttonLabel, onClick, disabled, variant }) {
+function ActionCard({ title, description, art, buttonLabel, onClick, disabled, variant }) {
   const isAccent = variant === 'accent';
   return (
     <div className={`card-flat p-4 md:p-5 flex flex-col ${isAccent ? '!bg-gradient-accent !border-transparent' : ''}`}>
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${
-        isAccent ? 'bg-ink-900/15 text-ink-900' : 'bg-ink-100 text-ink-700'
-      }`}>
-        <Icon className="w-5 h-5" strokeWidth={2.25} />
-      </div>
+      <AppIcon name={art} size={40} className="mb-3" />
       <h3 className={`font-display font-bold text-base md:text-lg tracking-tight ${
         isAccent ? 'text-ink-900' : 'text-ink-900'
       }`}>
