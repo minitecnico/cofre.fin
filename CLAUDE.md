@@ -96,6 +96,7 @@ frontend/
     │   ├── TransactionList.jsx     # lista com togglePaid e ações
     │   ├── BatchTransactionForm.jsx # lançamento em massa
     │   ├── AlertCenter.jsx         # sino de alertas
+    │   ├── AppIcon.jsx             # ícones ilustrados (docs/estilo-icones-ideias.md) do Acesso rápido
     │   ├── ChangePasswordModal.jsx
     │   ├── GoalsList.jsx
     │   ├── WeeklyChallenge.jsx     # desafio 52 semanas
@@ -339,7 +340,7 @@ Borda: `border` (1px) em `hairline-light`/`ink-200`; selecionado = `border-ink-9
 
 ### Ícones ilustrados
 
-Para ícones ilustrados (estilo app icon, um por tema), seguir `docs/estilo-icones-ideias.md`: prompt base, regras e checklist. Ícones de interface continuam sendo `lucide-react`.
+Para ícones ilustrados (estilo app icon, um por tema), seguir `docs/estilo-icones-ideias.md`: prompt base, regras e checklist. Implementados como SVG em `components/AppIcon.jsx` (cards do Acesso rápido no Início); ícone novo entra no mapa `ICONS` com a mesma moldura, sombra e nível de detalhe. Ícones de interface continuam sendo `lucide-react`.
 
 ### Animações
 

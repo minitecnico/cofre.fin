@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowDownCircle, ArrowUpCircle, HandCoins, ReceiptText, CreditCard, Target,
   AlertCircle, AlertTriangle, Clock, CheckCircle2, ChevronRight, Check, Loader2,
 } from 'lucide-react';
 import { useDashboard } from '../hooks/useDashboard';
@@ -12,6 +11,7 @@ import { useMonth } from '../context/MonthContext';
 import { CategoryChart, MonthlyChart } from '../components/Charts';
 import InstallBanner from '../components/InstallBanner';
 import MonthSelector from '../components/MonthSelector';
+import AppIcon from '../components/AppIcon';
 import Modal from '../components/Modal';
 import MonthSummary from '../components/MonthSummary';
 import TransactionForm from '../components/TransactionForm';
@@ -43,12 +43,12 @@ export default function Dashboard() {
   }
 
   const actions = [
-    { id: 'expense', icon: ArrowDownCircle, label: 'Nova despesa', hint: 'Conta, compra ou cartão', tone: 'bg-red-50 text-negative' },
-    { id: 'income', icon: ArrowUpCircle, label: 'Nova receita', hint: 'Salário, venda, Pix', tone: 'bg-emerald-50 text-positive' },
-    { id: 'cobranca', icon: HandCoins, label: 'Nova cobrança', hint: 'Quem está te devendo', tone: 'bg-accent/30 text-ink-900' },
-    { id: 'summary', icon: ReceiptText, label: 'Enviar resumo', hint: 'O mês pronto pro WhatsApp', tone: 'bg-ink-900 text-accent' },
-    { to: '/cards', icon: CreditCard, label: 'Faturas', hint: 'Limite e pagar fatura', tone: 'bg-blue-50 text-blue-600' },
-    { to: '/goals', icon: Target, label: 'Guardar na meta', hint: 'Depósito e comprovante', tone: 'bg-amber-50 text-amber-600' },
+    { id: 'expense', art: 'expense', label: 'Nova despesa', hint: 'Conta, compra ou cartão' },
+    { id: 'income', art: 'income', label: 'Nova receita', hint: 'Salário, venda, Pix' },
+    { id: 'cobranca', art: 'cobranca', label: 'Nova cobrança', hint: 'Quem está te devendo' },
+    { id: 'summary', art: 'summary', label: 'Enviar resumo', hint: 'O mês pronto pro WhatsApp' },
+    { to: '/cards', art: 'cards', label: 'Faturas', hint: 'Limite e pagar fatura' },
+    { to: '/goals', art: 'goals', label: 'Guardar na meta', hint: 'Depósito e comprovante' },
   ];
 
   return (
@@ -128,13 +128,11 @@ export default function Dashboard() {
 }
 
 /** Ação de um toque: abre um formulário (onClick) ou vai pra uma página (to). */
-function QuickAction({ icon: Icon, label, hint, tone, to, onClick }) {
+function QuickAction({ art, label, hint, to, onClick }) {
   const className = 'group card-flat p-4 min-h-[112px] flex flex-col items-start gap-3 text-left hover:shadow-soft-md hover:-translate-y-0.5 active:scale-[0.98] transition-all duration-200';
   const content = (
     <>
-      <span className={`w-10 h-10 rounded-xl flex items-center justify-center ${tone}`}>
-        <Icon className="w-5 h-5" strokeWidth={2.25} />
-      </span>
+      <AppIcon name={art} size={48} className="drop-shadow-sm" />
       <span className="min-w-0">
         <span className="block text-sm font-bold text-ink-900">{label}</span>
         <span className="block text-xs text-ink-500 leading-snug">{hint}</span>
