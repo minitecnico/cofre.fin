@@ -3,6 +3,7 @@ import { currentUserId } from './index';
 import { splitInstallmentAmount, generateInstallmentDates } from '../utils/format';
 import { buildPixPayload, pixQrCodeDataUrl } from './pix';
 import { randomLinkCode } from '../utils/randomCode';
+import { deviceLabel } from '../utils/device';
 import { PUBLIC_APP_URL, SHARE_LINK_DAYS, DAY_MS, RECEIPT_EXT, RECEIPT_MAX_BYTES } from '../constants';
 
 /**
@@ -34,14 +35,24 @@ const PAYMENT_RECEIPTS_BUCKET = 'payment-receipts';
  * mais recente — valida código, arquivo e limite no servidor.
  * Lança erro com mensagem pronta pra tela.
  */
+/**
+ * Registra que o devedor abriu a central (só o rótulo do aparelho). Nunca
+ * trava a página: sem a migration ou sem rede, simplesmente não grava.
+ */
+export async function logStatementView(code) {
+  try {
+    await supabase.rpc('log_statement_view', { p_code: code, p_device: deviceLabel() });
+  } catch { /* ignora */ }
+}
+
 export async function sendPaymentReceipt(code, file) {
   const ext = RECEIPT_EXT[file.type];
   if (!ext) throw new Error('Envie uma imagem (JPG, PNG ou WEBP) ou um PDF.');
   if (file.size > RECEIPT_MAX_BYTES) throw new Error('Arquivo muito grande — o limite é 5 MB.');
 
-  // Mesma regra da policy de upload: sem um "Pagar" recente não há aviso pra anexar.
+  // Mesma regra da policy de upload: sem um aviso recente ("Já paguei") não há onde anexar.
   const { data: allowed } = await supabase.rpc('payment_receipt_upload_ok', { p_code: code });
-  if (!allowed) throw new Error('Abra a central de pagamentos, toque em "Pagar" e envie o comprovante de novo.');
+  if (!allowed) throw new Error('Toque em "Já paguei" antes de enviar o comprovante.');
 
   const path = `${code}/${crypto.randomUUID()}.${ext}`;
   const { error: upErr } = await supabase.storage
@@ -174,6 +185,18 @@ export const debtorService = {
   },
 
   /** Remove o devedor (cascade apaga as cobranças dele). */
+  /** Últimas aberturas da central deste devedor + total (migration_extrato_aberturas.sql). */
+  async views(id, limit = 5) {
+    const { data, count, error } = await supabase
+      .from('statement_views')
+      .select('device, created_at', { count: 'exact' })
+      .eq('debtor_id', id)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return { items: data || [], count: count || 0 };
+  },
+
   async remove(id) {
     const { error } = await supabase.from('debtors').delete().eq('id', id);
     if (error) throw error;
@@ -492,7 +515,25 @@ export const paymentNoticeService = {
     return notices.map((n) => ({ ...n, receipts: receipts.filter((r) => r.notice_id === n.id) }));
   },
 
-  /** "Ok, visto": tira o aviso da lista. Não mexe em nenhuma parcela. */
+  /**
+   * "Recebi": marca as parcelas do aviso como pagas e fecha o aviso. Ordem
+   * importa — parcelas primeiro: se falhar no meio, o aviso continua na lista.
+   */
+  async confirm(notice) {
+    const { error } = await supabase
+      .from('charges')
+      .update({ paid: true, paid_at: new Date().toISOString() })
+      .in('id', notice.charge_ids)
+      .eq('paid', false);
+    if (error) throw error;
+    const { error: nErr } = await supabase.from('payment_notices').update({ status: 'confirmed' }).eq('id', notice.id);
+    if (nErr) throw nErr;
+  },
+
+  /**
+   * "Não recebi": tira o aviso da lista sem mexer nas parcelas — na central
+   * do devedor elas voltam a ficar pagáveis (deixam de "aguardar confirmação").
+   */
   async dismiss(id) {
     const { error } = await supabase.from('payment_notices').update({ status: 'dismissed' }).eq('id', id);
     if (error) throw error;

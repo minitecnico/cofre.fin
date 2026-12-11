@@ -58,6 +58,11 @@ export function useCobrancas() {
     await load();
   }, [load]);
 
+  const confirmNotice = useCallback(async (notice) => {
+    await paymentNoticeService.confirm(notice);
+    await load();
+  }, [load]);
+
   // Agrupa cobranças por devedor
   const chargesByDebtor = useMemo(() => {
     const map = new Map();
@@ -115,6 +120,8 @@ export function useCobrancas() {
 
   // Link do extrato público — não recarrega (o código não aparece na lista).
   const shareDebtorLink = useCallback((id, opts) => debtorService.shareLink(id, opts), []);
+  // Aberturas da central pelo devedor (aparelho + quando).
+  const debtorViews = useCallback((id) => debtorService.views(id), []);
 
   const setChargePaid = useCallback(async (id, paid) => {
     await chargeService.setPaid(id, paid);
@@ -167,10 +174,10 @@ export function useCobrancas() {
   } : null), [activePixKey]);
 
   return {
-    summary, charges, chargesByDebtor, pixKeys, cards, notices, dismissNotice, activePixKey, pix, totals, loading, error,
+    summary, charges, chargesByDebtor, pixKeys, cards, notices, dismissNotice, confirmNotice, activePixKey, pix, totals, loading, error,
     reload: load,
     addDebtor, updateDebtor, removeDebtor,
-    shareDebtorLink,
+    shareDebtorLink, debtorViews,
     addCharge, addInstallments, updateCharge, updateChargeGroup, setChargePaid, removeCharge, removeCharges, markCharged,
     addPixKey, removePixKey, setDefaultPixKey,
   };

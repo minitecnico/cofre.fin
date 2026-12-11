@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { Plus, Trash2, MessageCircle, QrCode, FileText, ChevronDown, ChevronRight, KeyRound, Loader2, CheckCircle2, Copy, Check, AlertTriangle, Wallet, Share2, CreditCard, Pencil, Star, Link2, X, Bell, BellRing, Clock, Send, Lock, Minus, ListChecks, ExternalLink, RefreshCw, HandCoins, Paperclip } from 'lucide-react';
+import { Plus, Trash2, MessageCircle, QrCode, FileText, ChevronDown, ChevronRight, KeyRound, Loader2, CheckCircle2, Copy, Check, AlertTriangle, Wallet, Share2, CreditCard, Pencil, Star, Link2, X, Bell, BellRing, Clock, Send, Lock, Minus, ListChecks, ExternalLink, RefreshCw, HandCoins, Paperclip, Smartphone, Monitor, Eye } from 'lucide-react';
 import Modal from '../components/Modal';
 import Stepper from '../components/Stepper';
 import Select from '../components/Select';
@@ -14,6 +14,7 @@ import { useDisclosure } from '../hooks/useDisclosure';
 import { useCobrancas } from '../hooks/useCobrancas';
 import { formatCurrency, formatDate, parseAmount, todayISO, toAmountInput } from '../utils/format';
 import { groupCharges, summarizeCharges, baseDescription, isOverdue, debtorCode, sameNameDebtors } from '../utils/charges';
+import { isMobileLabel } from '../utils/device';
 import {
   DAY_MS, CHARGE_STALE_DAYS, CHARGE_DUE_SOON_DAYS, CHARGE_NOTIFY_STORAGE_KEY,
   MAX_INSTALLMENTS, PIX_KEY_TYPES,
@@ -317,6 +318,7 @@ export default function Cobrancas() {
           notices={c.notices}
           charges={c.charges}
           onDismiss={(n) => c.dismissNotice(n.id)}
+          onConfirm={(n) => c.confirmNotice(n)}
         />
       )}
       {notifyPerm === 'default' && (
@@ -411,6 +413,9 @@ export default function Cobrancas() {
         debtor={shareTarget}
         charges={shareTarget ? c.chargesByDebtor.get(shareTarget.debtorId) || [] : []}
         getLink={c.shareDebtorLink}
+        getViews={c.debtorViews}
+        hasPix={c.pixKeys.length > 0}
+        onConfigurePix={() => { setShareTarget(null); pixModal.open(); }}
         onClose={() => setShareTarget(null)}
       />
 
@@ -576,13 +581,20 @@ function AttentionPanel({ debtors, onCharge, notifyPerm, onEnableNotify }) {
 }
 
 /**
- * Avisos de pagamento: o devedor tocou em "Pagar" no extrato e gerou o PIX
- * (e, se mandou, o comprovante do banco). É SÓ notificação — não mexe em
- * nenhuma parcela; marcar como pago continua manual. "Ok, visto" tira o aviso
- * da lista.
+ * Avisos de pagamento: o devedor pagou o PIX e tocou em "Já paguei" na
+ * central (e, se mandou, o comprovante do banco). Enquanto o aviso está aqui,
+ * as parcelas ficam "aguardando confirmação" pro devedor (não paga de novo).
+ * "Recebi" marca as parcelas como pagas; "Não recebi" libera elas de volta.
  */
-function NoticePanel({ notices, charges, onDismiss }) {
+function NoticePanel({ notices, charges, onDismiss, onConfirm }) {
   const byId = new Map(charges.map((x) => [x.id, x]));
+  const [busy, setBusy] = useState(null); // id do aviso em andamento
+  const [error, setError] = useState(null);
+
+  async function run(n, fn) {
+    setBusy(n.id); setError(null);
+    try { await fn(n); } catch { setError('Não deu pra salvar. Tente de novo.'); } finally { setBusy(null); }
+  }
   return (
     <div className="card-flat overflow-hidden border-l-4 border-positive animate-slide-up">
       <div className="p-3 flex items-center gap-2.5">
@@ -591,7 +603,7 @@ function NoticePanel({ notices, charges, onDismiss }) {
         </div>
         <div className="min-w-0 flex-1">
           <p className="font-bold text-sm text-ink-900">Avisos de pagamento</p>
-          <p className="text-[11px] text-ink-500">Quem gerou PIX pela central de pagamentos pra te pagar.</p>
+          <p className="text-[11px] text-ink-500">Quem avisou pela central de pagamentos que já te pagou. Confira no seu banco.</p>
         </div>
       </div>
       <div className="divide-y divide-ink-100 border-t border-ink-100">
@@ -602,7 +614,7 @@ function NoticePanel({ notices, charges, onDismiss }) {
               <div className="flex items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-ink-900">
-                    <b>{n.debtor?.name || 'Devedor'}</b> <CodeTag code={n.debtor?.code} /> gerou um PIX de{' '}
+                    <b>{n.debtor?.name || 'Devedor'}</b> <CodeTag code={n.debtor?.code} /> avisou que pagou{' '}
                     <b className="font-mono">{formatCurrency(n.amount)}</b>
                   </p>
                   <p className="text-[11px] text-ink-500 truncate">
@@ -623,14 +635,18 @@ function NoticePanel({ notices, charges, onDismiss }) {
                     <Paperclip className="w-3.5 h-3.5" /> Comprovante{n.receipts.length > 1 ? ` ${i + 1}` : ''}
                   </a>
                 ))}
-                <button onClick={() => onDismiss(n)} className="inline-flex items-center gap-1 px-3 min-h-[36px] rounded-lg bg-ink-100 text-ink-700 font-bold text-xs hover:bg-ink-200 transition-colors">
-                  <Check className="w-3.5 h-3.5" /> Ok, visto
+                <button onClick={() => run(n, onConfirm)} disabled={busy === n.id} className="inline-flex items-center gap-1 px-3 min-h-[36px] rounded-lg bg-positive text-white font-bold text-xs hover:opacity-90 transition-opacity disabled:opacity-60">
+                  {busy === n.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" strokeWidth={3} />} Recebi
+                </button>
+                <button onClick={() => run(n, onDismiss)} disabled={busy === n.id} className="inline-flex items-center gap-1 px-3 min-h-[36px] rounded-lg bg-ink-100 text-ink-700 font-bold text-xs hover:bg-ink-200 transition-colors disabled:opacity-60">
+                  <X className="w-3.5 h-3.5" /> Não recebi
                 </button>
               </div>
             </div>
           );
         })}
       </div>
+      {error && <p className="px-3 pb-3 text-xs text-negative font-medium">{error}</p>}
     </div>
   );
 }
@@ -1587,12 +1603,23 @@ function EditGroupModal({ group, cards, onClose, onSave }) {
 const SECONDARY_BTN = 'inline-flex items-center justify-center gap-1.5 min-h-[48px] px-3 rounded-full border border-ink-300 bg-white text-ink-900 font-bold text-sm md:text-base whitespace-nowrap shadow-soft hover:bg-ink-50 hover:border-ink-400 active:scale-[0.98] transition-all duration-200';
 
 // ── Modal: enviar extrato (link público ao vivo) ───────────────
-function ShareStatementModal({ debtor, charges, getLink, onClose }) {
+function ShareStatementModal({ debtor, charges, getLink, getViews, hasPix, onConfigurePix, onClose }) {
   const [link, setLink] = useState('');
   const [expiresAt, setExpiresAt] = useState(null); // validade do link (SHARE_LINK_DAYS)
   const [state, setState] = useState('idle'); // idle | loading | error
   const [copied, setCopied] = useState(false);
+  const [views, setViews] = useState(undefined); // undefined = carregando, null = indisponível
   const wallet = useMemo(() => summarizeCharges(charges), [charges]);
+
+  useEffect(() => {
+    if (!debtor) return;
+    let alive = true;
+    setViews(undefined);
+    getViews(debtor.debtorId)
+      .then((v) => alive && setViews(v))
+      .catch(() => alive && setViews(null)); // sem a migration: a seção some
+    return () => { alive = false; };
+  }, [debtor, getViews]);
 
   const load = useCallback(async (rotate = false) => {
     if (!debtor) return;
@@ -1616,7 +1643,8 @@ function ShareStatementModal({ debtor, charges, getLink, onClose }) {
 
   const message = debtor
     ? `Oi, ${debtor.name}! Segue sua central de pagamentos: ${formatCurrency(wallet.open)} a pagar`
-      + ` (${wallet.paidCount} de ${wallet.count} já pagas). Lá dá pra ver tudo, pagar via PIX e enviar o comprovante: ${link}`
+      + ` (${wallet.paidCount} de ${wallet.count} já pagas). Lá dá pra ver tudo`
+      + (hasPix ? `, pagar via PIX e enviar o comprovante: ${link}` : `: ${link}`)
       + (expiresAt ? ` (link válido até ${formatDate(new Date(expiresAt), 'long')})` : '')
     : '';
 
@@ -1661,10 +1689,30 @@ function ShareStatementModal({ debtor, charges, getLink, onClose }) {
           </div>
         </div>
 
+        {/* Sem chave PIX o devedor vê a dívida, mas não tem como pagar pelo link */}
+        {!hasPix && (
+          <div className="flex items-start gap-3 rounded-xl bg-amber-50 px-3 py-3">
+            <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <p className="text-xs text-amber-900 leading-snug">
+                <b>Você ainda não tem chave PIX cadastrada.</b> {debtor?.name} vai ver o que deve, mas não consegue pagar pelo link.
+              </p>
+              <button onClick={onConfigurePix} className="inline-flex items-center gap-1.5 px-3 min-h-[36px] rounded-full bg-ink-900 text-white text-xs font-bold hover:bg-ink-800 transition-colors">
+                <KeyRound className="w-3.5 h-3.5" /> Cadastrar chave PIX
+              </button>
+            </div>
+          </div>
+        )}
+
+        <StatementViews views={views} />
+
         {state === 'error' ? (
-          <p className="text-sm text-negative font-medium">
-            Não foi possível gerar o link. Confira se a migration <code>migration_extrato_expiry.sql</code> foi aplicada no Supabase.
-          </p>
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-red-50 px-3 py-3">
+            <p className="text-sm text-negative font-medium">Não foi possível gerar o link agora.</p>
+            <button onClick={() => load()} className="flex items-center gap-1.5 px-3 min-h-[36px] rounded-lg text-xs font-bold text-ink-800 bg-white shadow-soft hover:bg-ink-50 flex-shrink-0">
+              <RefreshCw className="w-3.5 h-3.5" /> Tentar de novo
+            </button>
+          </div>
         ) : !link ? (
           <div className="space-y-2">
             <div className="h-[52px] rounded-full bg-ink-50 flex items-center justify-center">
@@ -1716,6 +1764,43 @@ function ShareStatementModal({ debtor, charges, getLink, onClose }) {
         )}
       </div>
     </Modal>
+  );
+}
+
+/**
+ * Quando e em qual aparelho o devedor abriu a central (statement_views).
+ * Recarregar no mesmo aparelho em 30 min não conta, nem o credor testando.
+ */
+function StatementViews({ views }) {
+  if (views === null) return null;
+  if (views === undefined) return <div className="h-12 rounded-xl bg-ink-50 animate-pulse" />;
+  if (views.count === 0) {
+    return (
+      <p className="flex items-center gap-2 text-xs text-ink-500 rounded-xl bg-ink-50 px-3 py-3">
+        <Eye className="w-4 h-4 flex-shrink-0" /> Ainda não foi aberta pelo devedor.
+      </p>
+    );
+  }
+  return (
+    <div className="rounded-xl bg-ink-50 overflow-hidden">
+      <p className="flex items-center gap-2 px-3 pt-3 pb-1 text-xs font-bold text-ink-800">
+        <Eye className="w-4 h-4 flex-shrink-0" /> Aberta {views.count} {views.count === 1 ? 'vez' : 'vezes'}
+      </p>
+      <ul className="px-3 pb-2">
+        {views.items.map((v, i) => {
+          const DeviceIcon = isMobileLabel(v.device) ? Smartphone : Monitor;
+          return (
+            <li key={i} className="flex items-center gap-2 py-1.5 text-xs">
+              <DeviceIcon className="w-3.5 h-3.5 text-ink-500 flex-shrink-0" />
+              <span className="min-w-0 flex-1 truncate text-ink-800 font-medium">{v.device}</span>
+              <span className="text-ink-500 tabular-nums flex-shrink-0" title={new Date(v.created_at).toLocaleString('pt-BR')}>
+                {timeAgo(v.created_at)}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

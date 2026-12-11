@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Loader2, Copy, Check, FileWarning, QrCode, Lock, AlertTriangle, Minus, KeyRound, CalendarDays, Smartphone, BellRing, Paperclip } from 'lucide-react';
+import { Loader2, Copy, Check, FileWarning, QrCode, Lock, AlertTriangle, Minus, KeyRound, CalendarDays, Smartphone, BellRing, Paperclip, Hourglass, MessageCircle } from 'lucide-react';
 import Modal from '../components/Modal';
 import BankLogo from '../components/BankLogo';
 import PaidDisclosure from '../components/PaidDisclosure';
-import { resolveDebtorStatement, notifyPayment, sendPaymentReceipt, rememberStatement } from '../services/cobrancas';
+import { resolveDebtorStatement, notifyPayment, sendPaymentReceipt, rememberStatement, logStatementView } from '../services/cobrancas';
 import { useInstallPrompt } from '../hooks/useInstallPrompt';
 import { requestPaymentPush } from '../services/push';
 import { buildPixPayload, pixQrCodeDataUrl } from '../services/pix';
@@ -27,6 +27,12 @@ import AppIcon from '../components/AppIcon';
  *      (ou marca parcela a parcela). Nada vem marcado: ele escolhe o que paga.
  *   2. "Pagar" já copia o PIX copia-e-cola com o valor e oferece abrir o app
  *      do banco dele.
+ *   3. Depois de pagar, "Já paguei" avisa o credor (é só aqui que o aviso
+ *      nasce — tocar em "Pagar" e desistir não gera aviso falso) e libera o
+ *      envio do comprovante.
+ *
+ * Parcela já avisada (`notified_at`) fica travada como "aguardando
+ * confirmação" até o credor confirmar ou descartar — evita PIX em dobro.
  */
 export default function DebtorStatement() {
   const { code } = useParams();
@@ -34,7 +40,7 @@ export default function DebtorStatement() {
   const [picked, setPicked] = useState(EMPTY);  // parcelas escolhidas (refs de `charges`)
   const [payOpen, setPayOpen] = useState(false);
   const [copied, setCopied] = useState(false);  // copiou ao abrir o passo 2
-  const [notified, setNotified] = useState(false); // credor avisado deste pagamento
+  const [reloadKey, setReloadKey] = useState(0); // recarrega depois do "Já paguei"
   const install = useInstallPrompt(); // no topo: o evento de instalação chega cedo
 
   useEffect(() => {
@@ -49,7 +55,10 @@ export default function DebtorStatement() {
       })
       .catch(() => alive && setData(null));
     return () => { alive = false; };
-  }, [code]);
+  }, [code, reloadKey]);
+
+  // Credor vê em qual aparelho a central foi aberta (só na 1ª carga).
+  useEffect(() => { logStatementView(code); }, [code]);
 
   const charges = useMemo(() => data?.charges || [], [data]);
   const wallet = useMemo(() => summarizeCharges(charges), [charges]);
@@ -60,13 +69,15 @@ export default function DebtorStatement() {
 
   const pickedList = useMemo(() => charges.filter((c) => picked.has(c)), [charges, picked]);
   const pickedTotal = Math.round(pickedList.reduce((s, c) => s + Number(c.amount), 0) * 100) / 100;
+  const pendingList = useMemo(() => charges.filter(isAwaiting), [charges]);
+  const pendingTotal = Math.round(pendingList.reduce((s, c) => s + Number(c.amount), 0) * 100) / 100;
   const payload = useMemo(() => (data?.pix && pickedTotal > 0 ? buildPixPayload({
     key: data.pix.key, keyType: data.pix.key_type, name: data.pix.name, city: data.pix.city, amount: pickedTotal,
   }) : ''), [data, pickedTotal]);
 
-  /** Liga/desliga um conjunto de parcelas (só as em aberto). */
+  /** Liga/desliga um conjunto de parcelas (só as em aberto e ainda não avisadas). */
   function toggle(items) {
-    const open = items.filter((c) => !c.paid);
+    const open = items.filter(isPayable);
     setPicked((prev) => {
       const next = new Set(prev);
       const allOn = open.every((c) => next.has(c));
@@ -81,15 +92,13 @@ export default function DebtorStatement() {
     let ok = false;
     try { await navigator.clipboard.writeText(payload); ok = true; } catch { /* sem permissão */ }
     setCopied(ok);
-    setNotified(false);
     setPayOpen(true);
-    // Avisa o credor (sem travar o fluxo — se falhar, o PIX segue normal).
-    const ids = pickedList.map((c) => c.id).filter(Boolean);
-    if (ids.length) {
-      notifyPayment(code, ids)
-        .then((ok) => { setNotified(ok); if (ok) requestPaymentPush(code); })
-        .catch(() => {});
-    }
+  }
+
+  // Fechar depois do "Já paguei": recarrega pra travar as parcelas avisadas.
+  function closePayment(wasNotified) {
+    setPayOpen(false);
+    if (wasNotified) { setPicked(EMPTY); setReloadKey((k) => k + 1); }
   }
 
   if (data === undefined) {
@@ -178,7 +187,26 @@ export default function DebtorStatement() {
                 {wallet.overdueCount} vencida(s) · {formatCurrency(wallet.overdue)}
               </p>
             )}
+            {pendingList.length > 0 && (
+              <p className="flex items-start gap-2 text-xs font-semibold text-amber-800 bg-amber-50 rounded-xl px-3 py-2">
+                <Hourglass className="w-4 h-4 flex-shrink-0 mt-px" />
+                <span>
+                  {pendingList.length} parcela(s) · {formatCurrency(pendingTotal)} aguardando {data.owner_name || 'quem te cobrou'} confirmar o pagamento
+                </span>
+              </p>
+            )}
           </div>
+
+          {/* Sem chave PIX cadastrada: não há como pagar por aqui */}
+          {!settled && !data.pix && (
+            <div className="bg-white rounded-2xl shadow-soft p-4 flex items-start gap-3">
+              <MessageCircle className="w-5 h-5 text-ink-500 flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-ink-600 leading-snug">
+                <b className="text-ink-900">{data.owner_name || 'Quem te cobrou'}</b> ainda não cadastrou uma chave PIX
+                pra receber por aqui. Combine o pagamento diretamente — esta página continua mostrando o que está em aberto.
+              </p>
+            </div>
+          )}
 
           {canPay && (
             <>
@@ -280,17 +308,34 @@ export default function DebtorStatement() {
         </div>
       )}
 
-      <Modal isOpen={payOpen} onClose={() => setPayOpen(false)} title="Pagar via PIX">
-        {payOpen && (
-          <PayStep pix={data.pix} amount={pickedTotal} items={pickedList} payload={payload} copiedOnOpen={copied}
-            notified={notified} ownerName={data.owner_name} code={code} install={install} />
-        )}
-      </Modal>
+      {payOpen && (
+        <PayModal onClose={closePayment}>
+          {(onNotified) => (
+            <PayStep pix={data.pix} amount={pickedTotal} items={pickedList} payload={payload} copiedOnOpen={copied}
+              ownerName={data.owner_name} code={code} install={install} onNotified={onNotified} />
+          )}
+        </PayModal>
+      )}
     </div>
   );
 }
 
 const EMPTY = new Set();
+
+/** Parcela num aviso de pagamento pendente (o credor ainda não confirmou). */
+const isAwaiting = (c) => !c.paid && !!c.notified_at;
+/** Pode entrar num pagamento novo: em aberto e sem aviso pendente. */
+const isPayable = (c) => !c.paid && !c.notified_at;
+
+/** Modal do PIX; lembra se houve "Já paguei" pra recarregar a página ao fechar. */
+function PayModal({ onClose, children }) {
+  const [notified, setNotified] = useState(false);
+  return (
+    <Modal isOpen onClose={() => onClose(notified)} title="Pagar via PIX">
+      {children(() => setNotified(true))}
+    </Modal>
+  );
+}
 
 /** Total escolhido + botão Pagar (barra de baixo no celular, coluna no desktop). */
 function PayBar({ count, total, onPay }) {
@@ -338,7 +383,7 @@ function groupOpenByMonth(charges) {
   const thisMonth = today.slice(0, 7);
   const map = new Map();
   for (const c of charges) {
-    if (c.paid) continue;
+    if (!isPayable(c)) continue;
     const key = c.due_date ? c.due_date.slice(0, 7) : 'none';
     if (!map.has(key)) map.set(key, []);
     map.get(key).push(c);
@@ -409,7 +454,7 @@ function PickBox({ checked, partial = false }) {
 function GroupHeader({ items, canPick, picked, onToggle }) {
   const w = summarizeCharges(items);
   const n = items[0].installment_total || items.length;
-  const open = items.filter((c) => !c.paid);
+  const open = items.filter(isPayable);
   const on = open.filter((c) => picked.has(c)).length;
   const selectable = canPick && open.length > 0;
   const Tag = selectable ? 'button' : 'div';
@@ -432,9 +477,10 @@ function GroupHeader({ items, canPick, picked, onToggle }) {
 
 function Row({ charge, inGroup, canPick, checked, onToggle }) {
   const overdue = isOverdue(charge);
+  const awaiting = isAwaiting(charge);
   const label = inGroup ? `Parcela ${charge.installment_number}/${charge.installment_total}` : charge.description;
-  // Pendente = linha inteira tocável pra escolher; paga = travada, só informativa.
-  const selectable = canPick && !charge.paid;
+  // Pendente = linha inteira tocável pra escolher; paga ou já avisada = travada, só informativa.
+  const selectable = canPick && isPayable(charge);
   const Tag = selectable ? 'button' : 'div';
   return (
     <Tag
@@ -449,6 +495,10 @@ function Row({ charge, inGroup, canPick, checked, onToggle }) {
         {charge.paid ? (
           <p className="inline-flex items-center gap-1 text-xs text-positive font-semibold">
             <Lock className="w-3 h-3" /> Pago{charge.paid_at ? ` em ${formatDate(charge.paid_at, 'long')}` : ''}
+          </p>
+        ) : awaiting ? (
+          <p className="inline-flex items-center gap-1 text-xs text-amber-700 font-semibold">
+            <Hourglass className="w-3 h-3" /> Pagamento avisado em {formatDate(new Date(charge.notified_at), 'long')} · aguardando confirmação
           </p>
         ) : charge.due_date ? (
           <p className={`text-xs ${overdue ? 'text-negative font-semibold' : 'text-ink-400'}`}>
@@ -483,8 +533,24 @@ function androidAppLink(pkg) {
  * Passo 2: código já copiado (com valor) → abrir o app do banco → colar.
  * QR fica recolhido (útil se for pagar por outro aparelho).
  */
-function PayStep({ pix, amount, items, payload, copiedOnOpen, notified, ownerName, code, install }) {
+function PayStep({ pix, amount, items, payload, copiedOnOpen, ownerName, code, install, onNotified }) {
   const [copied, setCopied] = useState(copiedOnOpen ? 'code' : '');
+  const [notify, setNotify] = useState('idle'); // idle | sending | done | error
+  const notified = notify === 'done';
+
+  // "Já paguei": só agora o credor é avisado (e recebe o push).
+  async function confirmPaid() {
+    setNotify('sending');
+    try {
+      const ok = await notifyPayment(code, items.map((c) => c.id).filter(Boolean));
+      if (!ok) throw new Error('recusado');
+      setNotify('done');
+      onNotified();
+      requestPaymentPush(code);
+    } catch {
+      setNotify('error');
+    }
+  }
   const [showQr, setShowQr] = useState(HAS_MOUSE);
   const [qr, setQr] = useState('');
   const [lastBank, setLastBank] = useState(() => {
@@ -556,7 +622,7 @@ function PayStep({ pix, amount, items, payload, copiedOnOpen, notified, ownerNam
       {notified && (
         <p className="flex items-center gap-2 text-xs text-positive font-semibold bg-emerald-50 rounded-xl px-3 py-2.5 animate-fade-in">
           <BellRing className="w-4 h-4 flex-shrink-0" />
-          Avisamos {ownerName || 'quem te cobrou'} que você está pagando.
+          Avisamos {ownerName || 'quem te cobrou'} que você pagou {formatCurrency(amount)}.
         </p>
       )}
 
@@ -606,19 +672,32 @@ function PayStep({ pix, amount, items, payload, copiedOnOpen, notified, ownerNam
         </Step>
 
         {/* 3. colar */}
-        <Step n={3} last={!notified} title="Cole em PIX › Pix Copia e Cola">
+        <Step n={3} title="Cole em PIX › Pix Copia e Cola">
           <p className="text-xs text-ink-500 leading-snug">
             Antes de confirmar, veja se o valor é <b className="text-ink-700">{formatCurrency(amount)}</b> e
             quem recebe é <b className="text-ink-700">{pix.name}</b>.
           </p>
         </Step>
 
-        {/* 4. comprovante — só com o aviso registrado (é nele que o arquivo entra) */}
-        {notified && (
-          <Step n={4} last title="Envie o comprovante">
+        {/* 4. avisar que pagou → libera o comprovante (é no aviso que o arquivo entra) */}
+        <Step n={4} last done={notified} title={notified ? 'Pagamento avisado' : 'Pagou? Avise e envie o comprovante'}>
+          {notified ? (
             <ReceiptUpload code={code} ownerName={ownerName} install={install} />
-          </Step>
-        )}
+          ) : (
+            <div className="space-y-2">
+              <button onClick={confirmPaid} disabled={notify === 'sending'} className="btn-accent w-full disabled:opacity-60">
+                {notify === 'sending' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" strokeWidth={3} />}
+                Já paguei
+              </button>
+              {notify === 'error' && (
+                <p className="text-xs text-negative font-medium">Não deu pra avisar agora. Confira a internet e toque de novo.</p>
+              )}
+              <p className="text-[11px] text-ink-400 leading-snug">
+                Só toque depois de concluir o PIX no banco — {ownerName || 'quem te cobrou'} recebe o aviso na hora.
+              </p>
+            </div>
+          )}
+        </Step>
       </ol>
 
       {/* Alternativas */}

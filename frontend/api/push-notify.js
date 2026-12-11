@@ -83,7 +83,7 @@ export default async function handler(req, res) {
     const who = `${debtor.name}${debtor.code ? ` #${String(debtor.code).padStart(3, '0')}` : ''}`;
     const payload = JSON.stringify({
       title: 'Aviso de pagamento',
-      body: `${who} gerou um PIX de ${brl(amount)} (${n} parcela${n === 1 ? '' : 's'}).`,
+      body: `${who} avisou que pagou ${brl(amount)} (${n} parcela${n === 1 ? '' : 's'}). Confira e confirme no Cofre.`,
       tag: `cofre-pagamento-${notice.id}`, // mesma tag do aviso in-app → não duplica
       url: '/cobrancas',
     });
