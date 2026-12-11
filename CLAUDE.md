@@ -337,6 +337,10 @@ Fonte única: **Plus Jakarta Sans** (importada do Google Fonts no `index.html`).
 
 Borda: `border` (1px) em `hairline-light`/`ink-200`; selecionado = `border-ink-900` ou `ring-2`. Nunca `border-2 border-ink-900`.
 
+### Ícones ilustrados
+
+Para ícones ilustrados (estilo app icon, um por tema), seguir `docs/estilo-icones-ideias.md`: prompt base, regras e checklist. Ícones de interface continuam sendo `lucide-react`.
+
 ### Animações
 
 `animate-slide-up`, `animate-fade-in`, `animate-shimmer`. Classe `stagger` em containers anima filhos em sequência (`> *:nth-child(N)`).
